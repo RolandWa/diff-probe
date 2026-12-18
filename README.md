@@ -4,8 +4,41 @@ What is different in this fork?
 * Board slightly optimized (NF resistors removed)
 * JLCPCB production files added (with assembly)
 
+What is different in this fork?
+===============================
+* KiCAD version of only the tested B variant
+* Board slightly optimized (NF resistors removed)
+* JLCPCB production files added (with assembly)
+
+Branch `Autoprobe_interface` (current state)
+============================================
+
+* **Amplifiers:** the differential probe project (`kicad/`) is now based on **two OPA847
+  amplifiers (about 3.9&nbsp;GHz bandwidth)** with a brought-out **offset voltage**. The
+  previous project on `master` used **three LMH6702 amplifiers (about 1.7&nbsp;GHz
+  bandwidth)**; the old KiCad files and the upstream description below refer to that variant.
+  The OPA847 is supplied from 5&nbsp;V (see the note in the schematic).
+* **AutoProbe interface PCB** (`Autoprobe/autoprobe/`): a KiCad 9 board that connects the probe
+  to the Keysight/Agilent AutoProbe socket of an oscilloscope (EEPROM data, offset). Fabrication
+  files are in `Autoprobe/autoprobe/production/`; EEPROM dumps and notes are in
+  `Autoprobe/memory/`.
+* **3D-printed plug enclosure for the AutoProbe PCB** (`Autoprobe/autoprobe/cad/enclosure_v05/`,
+  version 0.5 is the target version): plug housing, body, reinforced lever, PCB retaining pin,
+  soldering fixture for the needle pitch and a snap-in cable bush for two cables (RF lead and the
+  4-wire power cable). It is built by a parametric Python script with assembly-sequence sweeps,
+  a thin-feature check and a headless Bambu Studio slice; `bambu/AutoProbe_v05_H2D_PETG.3mf`
+  is a ready-to-print two-plate project for a Bambu Lab H2D in PETG. See
+  [the enclosure README](Autoprobe/autoprobe/cad/enclosure_v05/README.md), the BOM files there,
+  and [ENCLOSURE_REQUIREMENTS.md](Autoprobe/autoprobe/cad/ENCLOSURE_REQUIREMENTS.md).
+  **Status: nothing has been printed yet**; fits and strengths are hand calculations and slicer
+  results, to be verified with the first prints (fit coupon, two bushes, lever).
+* Reference material for the enclosure style (Keysight 1152A) is in
+  `Autoprobe/autoprobe/cad/reference_1152A/`.
+
 An almost GHZ active differential probe
 =======================================
+
+(Upstream description of the original design, LMH6702 variant.)
 
 This is the design for an active differential probe which has a
 bandwidth of about 800MHz and which is useful to beyond 1GHz.
