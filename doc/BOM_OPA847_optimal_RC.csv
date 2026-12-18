@@ -19,4 +19,5 @@ Summary,Capacitors C0G 0402: 3.9 pF x2; 4.7 pF x1; 3.6 pF x1; 1.6 pF x1; 1.0 pF 
 Summary,Method: LTspice 26 batch differential evolution + E96/E24 neighbourhood search + Monte Carlo ranking (probe_opa847_ltspice_robust.py); 0.15 pF pad capacitance assumed on every place [?],,,,,,
 Summary,LTspice nominal: -3 dB 724 MHz; peaking 0.24 dB; step overshoot 0 %; gain at 2 MHz -0.53 dB. Monte Carlo (R 1 %; C +-0.25 pF): -3 dB 676 / 719 / 757 MHz (5/50/95 %); worst peaking 1.8 dB; with C +-0.1 pF: 706 / 721 / 738 MHz; worst peaking 0.9 dB,,,,,,
 Summary,Cross-check ngspice (same parts): -3 dB 541-584 MHz; peaking 1.9-2.8 dB; overshoot 8.6 % - the two simulators still differ; NOT measured on hardware,,,,,,
+Summary,WARNING (2026-12-18 late): this set was optimised with the signal on IN_P only. Under true differential drive it is NOT valid (see README correction and doc\BOM_LMH6702_swap.csv for the recommended LMH6702 values),,,,,,
 Summary,Supplier part numbers to be selected from the approved suppliers (TME / Conrad / Unite / Mouser) with a current stock check,,,,,,

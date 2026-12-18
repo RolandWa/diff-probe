@@ -35,8 +35,46 @@ Branch `Autoprobe_interface` (current state)
 * Reference material for the enclosure style (Keysight 1152A) is in
   `Autoprobe/autoprobe/cad/reference_1152A/`.
 
+AutoProbe offset: current source, not a voltage
+===============================================
+
+The OFFSET output (AutoProbe pin 3) of the scope is a **programmable current source of
+-1 ... +1 mA** (tolerance +-0.01 mA, voltage limit +-6 V, compliance about +-5 V; patent
+US 5,939,875). The offset **voltage is I x R** of the resistor the probe connects from pin 3
+to its common, so the offset range depends on that resistor: 5 kOhm (patent) gives +-5 V at
++-1 mA, 22 kOhm (interface board schematic) already reaches the +-6 V limit at +-0.27 mA (the
+PCB / BOM of the interface board still say 4k7), a lower R gives less voltage but finer
+resolution. The probe scales this voltage to its quoted tip offset: 1130A (+-2.5 V dynamic range,
++-12 V offset) about 2.0 ... 2.4 x, 1152A (+-5 V, +-20 V) about 3.3 ... 4 x, N2795A (+-8 V, +-8 V)
+1.3 ... 1.6 x, N2796A / N2797A (+-12 V) 2 ... 2.4 x; offset / dynamic range is 1 x (N2795A),
+4 x (1152A) ... 4.8 x (1130A), whereas the Keysight **differential** probes N2818A / N2819A only
+have a trim of +-95 mV / +-20 mV. The scope does not measure the offset resistor: it takes the
+offset scaling from the probe type (EEPROM image, e.g. the N2819A dump contains the offset
+range float 0.02), so the emulated type must match the real offset per mA.
+For this probe the offset current enters the summing node of the first OPA847 stage through
+R3, which is also its gain resistor: with the network as drawn (R9 99k / R10 1k / C13 1n) the
+DC gain is **11 ... 12 % lower than the HF gain** and the offset is only a few mV (simulation,
+both ngspice and LTspice). The recommended change (R3 274, R9 4.64k, R10 75.0, C13 not fitted;
+no PCB change) gives +-20 mV with 0.04 % DC gain error. Sources, derivation, trade-off table,
+BOM and caveats (simulation only): [doc/OFFSET_DESIGN.md](doc/OFFSET_DESIGN.md),
+[doc/BOM_OFFSET_NETWORK.csv](doc/BOM_OFFSET_NETWORK.csv),
+[Autoprobe/AUTOPROBE_INTERFACE_NOTES.md](Autoprobe/AUTOPROBE_INTERFACE_NOTES.md) (section 2).
+
 OPA847 variant: component values for a flat response (simulation only)
 =====================================================================
+
+**Correction (2026-12-18, late): the sets below were optimised with the signal on IN_P only**
+(pad_n at AC ground), which leaves the IN_N path (R3, R4, C3, C4) unconstrained. With a true
+differential drive (pad_p +0.5 V, pad_n -0.5 V) the values below are NOT valid: a robust OPA847
+set under true differential drive reaches only about **130 MHz** (flat, Monte Carlo 99-134 MHz);
+the 743 MHz continuous optimum found with differential drive is fragile (every E96/E24 neighbour
+is below 300 MHz). The OPA847 is therefore not a good choice for this circuit. **Recommended: the
+LMH6702 (SOT-23-5 fits the OPA847 SOT-23-6 footprint, V+ on pad 6, DIS pad empty) with
+R3 = 76.8 ohm (R3 + 73.8 ohm offset-node impedance = 150 ohm), R4 = R5 = R6 = 150 ohm, R1 = R2 = 100,
+R7 = 49.9, no capacitors: -3 dB 469 MHz, no peaking, overshoot 4.7 %, gain -0.03 dB, a*b = 0.996
+(LTspice, true differential drive, offset network option 1 of `doc/OFFSET_DESIGN.md`).** List:
+[doc/BOM_LMH6702_swap.csv](doc/BOM_LMH6702_swap.csv). The tables below are kept as the record of the
+single-ended study.
 
 The OPA847 is a decompensated amplifier (stable from a noise gain of about 12), but this
 differential circuit runs both stages at a noise gain of about 2. With the values as drawn

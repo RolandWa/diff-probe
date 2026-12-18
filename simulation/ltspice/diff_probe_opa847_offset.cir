@@ -1,0 +1,68 @@
+* diff_probe_opa847_offset.cir - LTspice AC check of the diff-probe (2 x OPA847, final part set L) WITH the AutoProbe OFFSET current source and the new offset networks
+*
+* PURPOSE  Shows (a) the DC-vs-HF gain step caused by the offset network as drawn (design 0), (b) the recommended offset-only change (design 1, "LA") and (c) the recommended
+*          change together with the stage-1 re-tune (design 2, "LR1a"). The offset source is a CURRENT source I5 (scope pin 3, +-1 mA) feeding net `pin` (J3 pin 4 of the diff-probe)
+*          with the AutoProbe board R2 = 22 k and C1 = 100 n to GND; V(pin) = I x R is limited to +-5 V by the scope (see doc\OFFSET_DESIGN.md).
+* USAGE    Open in LTspice and run, or headless:  LTspice.exe -b diff_probe_opa847_offset.cir   (writes .raw and .log next to the file). Needs ..\..\kicad\OPA847.lib (TI TINA model).
+*          Plot V(outpad). Set `mode` to choose what is driven (see PARAMETERS). The .meas lines in the log give the gain at 1 Hz (g_dc) and at 2 MHz (g_2m) in dB (the DC-vs-HF step is
+*          g_dc - g_2m: design 0 -1.04 dB = -11.3 %, designs 1 / 2 +0.004 / -0.006 dB), the -3 dB frequency f3 and the peak gpk.
+*          For the offset transfer set `ioff` (DC current, e.g. 1m) and use the .op result V(outpad) at ioff = +-1 mA (difference / 2 / gain = input-referred offset).
+* PARAMETERS  design: 0 = as drawn offset network (R9 99k, R10 1k, C13 1n, R3 = 348), 1 = LA (R3 274, R9 4.64k, R10 75, no C13; K = 20 mV/mA), 2 = LR1a (R3 280, R4 196, C4 2.0 p,
+*          R9 2.21k, R10 60.4, no C13; K = 20 mV/mA). mode: 0 = true differential (pad_p +0.5 V, pad_n -0.5 V, both stages), 1 = IN_P only (what the optimisers simulated), 2 = IN_N only,
+*          3 = common mode, 4 = 1 A AC into the offset pin (V(outpad) = transimpedance in ohm). ioff [A]: DC offset current. padc: pad capacitance on every resistor place [F].
+* STATUS   2026-12-18, simulation only (LTspice 26, TI model), not measured. ngspice-46 disagrees about the small-signal peaking of the OPA847 model (D:\Ansys_proj\diff_probe_sim\README.md).
+*          Expected (LTspice): DC-HF step design 0 -11.3 %, designs 1 and 2 -0.04 % / -0.07 %; IN_P path 726 MHz for all designs; true differential -3 dB: design 1 313 MHz, design 2 410 MHz.
+* CHANGES  nothing outside this folder; only writes .raw / .log. Does not replace diff_probe_opa847_ac.cir.
+
+.include ..\..\kicad\OPA847.lib
+
+.param design=2 mode=0 ioff=0 padc=0.15p
+.step param design list 0 1 2
+
+* signal path: set L (R1 = R2 = 348 || 3.9 p, R5 348, R6 604 || 1.6 p, R7 95.3 || 1.0 p); R3 / R4 / C3 / C4 depend on the design
+.param r3v={if(design==0,348,if(design==1,274,280))} r4v={if(design==2,196,178)} c3v={4.7p+padc} c4v={if(design==2,2.0p,3.6p)+padc}
+* offset network parts per design (R9 / R10 in ohm; c13v = 1 n only in design 0)
+.param r9v={if(design==0,99k,if(design==1,4.64k,2.21k))} r10v={if(design==0,1k,if(design==1,75,60.4))} c13v={if(design==0,1n,1f)}
+
+V3 vp 0 5
+V4 vn 0 -5
+* drive modes (AC magnitudes): V1 = V(pad_p) - V(pad_n), V2 = V(pad_n); I5 = scope offset current
+V1 pad_p pad_n 0 AC {if(mode==0,1,if(mode==1,1,if(mode==2,-1,0)))}
+V2 pad_n 0 0 AC {if(mode==0,-0.5,if(mode==2,1,if(mode==3,1,0)))}
+* scope OFFSET current source (pin 3) into J3 pin 4; AutoProbe board R2 = 22 k, C1 = 100 n; diff-probe C16 = 100 n
+I5 0 pin {ioff} AC {if(mode==4,1,0)}
+RP pin 0 22k
+CP1a pin 0 100n
+C16 pin 0 100n
+R9 pin oprec {r9v}
+R10 oprec 0 {r10v}
+C13 oprec 0 {c13v}
+* input series resistors with capacitors and pad capacitance
+R1 pad_p in_p 348
+R2 pad_n in_n 348
+C1 pad_p in_p {3.9p+padc}
+C2 pad_n in_n {3.9p+padc}
+* stage 1 (U1): R3 from the offset node (designs 1, 2: R3' = R3 minus the resistive Zs of the offset network) to the inverting input, R4 feedback
+XU1 in_n u1m vp vn u1out vp OPA847_Model
+R3 oprec u1m {r3v}
+C3 oprec u1m {c3v}
+R4 u1m u1out {r4v}
+C4 u1m u1out {c4v}
+* stage 2 (U2)
+XU2 in_p u2m vp vn out vp OPA847_Model
+R5 u1out u2m 348
+C5r u1out u2m {padc}
+R6 u2m out 604
+C6 u2m out {1.6p+padc}
+R7 out outpad 95.3
+C7 out outpad {1.0p+padc}
+R8 outpad 0 50
+C10 vp 0 100n
+C20 vn 0 100n
+
+.ac dec 40 1 10G
+.meas AC g_dc FIND mag(v(outpad)) AT 1
+.meas AC g_2m FIND mag(v(outpad)) AT 2Meg
+.meas AC f3 WHEN mag(v(outpad))=g_2m*0.70795 CROSS=1 TD=2Meg
+.meas AC gpk MAX mag(v(outpad))
+.end

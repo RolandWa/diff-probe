@@ -46,6 +46,18 @@ No ADI part was found in SOT-23-6 that has both a bandwidth above 1 GHz and low-
 - LMH6702 SOT-23-5 supply: +-5 V typical [?: verify the maximum supply against the interface rails before assembly].
 - Re-run `probe_bw_lmh6702.py` with the final values and tolerances; the model is a typical-curve model without layout parasitics.
 
+## Update 2026-12-18 (late): LTspice with true differential drive
+
+The earlier numbers (including "502 MHz flat" in ngspice) used a single-ended drive (signal on IN_P only). With a true differential drive in LTspice (pad_p +0.5 V, pad_n -0.5 V, 0.15 pF pad capacitance, matched 50 ohm, offset network R9 4.64 k / R10 75 ohm, C13 not fitted; script `D:\Ansys_proj\diff_probe_sim\probe_opa847_ltspice_diff.py` and the LMH6702 evaluation in its addendum):
+
+| Part | Result (true differential drive) |
+|---|---|
+| OPA847 (any R||C set) | robust optimum only about 130 MHz (Monte Carlo 99-134 MHz); the 743 MHz continuous optimum is fragile (every E96/E24 neighbour < 300 MHz); the single-ended sets (R3 = 348 ...) are not valid |
+| **LMH6702**, R3 = 76.8 (+ 73.8 ohm offset node), R4 = R5 = R6 = 150, R1 = R2 = 100, R7 = 49.9, no capacitors | **-3 dB 469 MHz, no peaking, overshoot 4.7 %, gain -0.03 dB, a*b = 0.996** |
+| LMH6702, effective R = 120 / 200 ohm | 526 MHz (6.5 % overshoot) / 392 MHz (2.2 %) |
+
+Recommendation unchanged and now stronger: **replace both OPA847 by LMH6702 (SOT-23-5)** and use the values of `BOM_LMH6702_swap.csv`. [LTspice only; ngspice cross-check and measurement missing.]
+
 ## Sources
 
 - TI datasheets (downloaded 2026-12-18): OPA847 SBOS251E, OPA690 SBOS223I, OPA695 SBOS293J, LMH6702 SNOSA03H, LMH6624/6626 SNOSA42G, LMH6629 SNOSB18I, OPA855 SBOS622D, OPA856 SBOS623.

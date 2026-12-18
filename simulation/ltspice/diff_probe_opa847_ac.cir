@@ -7,7 +7,7 @@
 *          Plot V(outpad) (gain; 0 dB at low frequency) - the .meas lines in the log give f3 (-3 dB) and the peaking for each step.
 * PARAMETERS  opt: 0 = original, 1 = optimal parts (stepped).  cload: output shunt capacitance in F; 0 = matched 50 ohm scope only (as in the optimizer),
 *          102p = the schematic's load model of the scope input plus about 1 m of coax.  voff: voltage on the AutoProbe offset pin 3 [V], 0 = none.
-* STATUS   2026-12-18, simulation only, not measured. LTspice: opt=0 -3 dB 398 MHz with +22 dB peaking; opt=1 (ngspice optimum) 198-209 MHz; opt=2 (LTspice robust optimum) about 720 MHz, peaking 0.2 dB.
+* STATUS   2026-12-18, simulation only, not measured. NOTE: this file drives IN_P only (pad_n at AC ground); under TRUE differential drive the opt=1/2 sets are not valid (see README correction). LTspice: opt=0 -3 dB 398 MHz with +22 dB peaking; opt=1 198-209 MHz; opt=2 about 720 MHz, peaking 0.2 dB (single-ended drive).
 * CHANGES  nothing outside this folder; only writes .raw / .log.
 
 .include ..\..\kicad\OPA847.lib

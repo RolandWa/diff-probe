@@ -1,0 +1,19 @@
+Ref,Position,Original value,New value,Type,Footprint / mounting,Qty,Notes
+U1,Stage-1 amplifier,OPA847 (SOT-23-6),LMH6702MF (SOT-23-5),Wideband op amp TI,Pads 1..4 as OPA847; V+ pin 5 of the SOT-23-5 lands on pad 6 of the SOT-23-6 footprint; pad 5 (DIS) stays empty,1,Pin compatibility verified from the TI datasheet SNOSA03H; check the footprint on the board before ordering; supply +-5 V (datasheet maximum 12.8 V total [?])
+U2,Stage-2 amplifier,OPA847 (SOT-23-6),LMH6702MF (SOT-23-5),Wideband op amp TI,as U1,1,
+R1,Input series resistor (+IN side),100 ohm,100 ohm (unchanged),Thin-film resistor 1 % (E96),0402,1,Trade-off: 50 ohm gives 512 MHz / 5.9 % overshoot; 150 ohm gives 417 MHz / 2.7 %
+R2,Input series resistor (-IN side),100 ohm,100 ohm (unchanged),Thin-film resistor 1 % (E96),0402,1,Must equal R1
+R3,U1 input resistor (offset node in series),1 k,76.8 ohm,Thin-film resistor 1 % (E96),0402 on the R3 pads,1,R3 + Zs (offset node: R9 4.64 k || R10 75 ohm = 73.8 ohm) = 150.6 ohm; the old offset network (R9 99 k / R10 1 k) cannot be kept: it must be replaced together with R3
+R4,U1 feedback,1 k,150 ohm,Thin-film resistor 1 % (E96),0402 on the R4 pads,1,a = R4 / (R3 + Zs) = 0.996
+R5,U2 input resistor,1 k,150 ohm,Thin-film resistor 1 % (E96),0402 on the R5 pads,1,
+R6,U2 feedback,1 k,150 ohm,Thin-film resistor 1 % (E96),0402 on the R6 pads,1,b = R6 / R5 = 1.0; a*b = 0.996 (balanced, CMRR about 48 dB at DC)
+R7,Output series resistor,49.9 ohm,49.9 ohm (unchanged),Thin-film resistor 1 % (E96),0402,1,
+R9,Offset divider upper,99 k,4.64 k,Thin-film resistor 1 % (E96),0402 /offset - /offset_prec,1,Offset option 1 of doc\OFFSET_DESIGN.md: limits |V(pin)| and sets the offset gain; K must be re-computed for R4 = 150 (K_max = R4 b/(1+b) = 75 mV/mA; the agent's +-20 mV result was for R4 = 178 ohm and the OPA847 sets)
+R10,Offset divider lower,1 k,75.0 ohm,Thin-film resistor 1 % (E96),0402 /offset_prec - GND,1,
+C13,Offset node capacitor,1 nF,not fitted,,0402 /offset_prec - GND,0,MUST be removed (AC ground at the offset node brings back the DC-vs-HF gain step)
+C16,Pin node capacitor,100 nF,100 nF (unchanged),,0402,1,
+,,,,,,,
+Summary,Caps: none needed. Resistors: 76.8 ohm x1; 150 ohm x3 (R4 R5 R6); 4.64 k x1; 75.0 ohm x1; keep 100 ohm x2 and 49.9 ohm. ICs: 2 x LMH6702MF (SOT-23-5),,,,,,
+Summary,LTspice 26 true differential drive (pad_p +0.5 V / pad_n -0.5 V; LMH6702.MOD from kicad\; 0.15 pF pad capacitance; matched 50 ohm load): -3 dB 469 MHz; peaking 0 dB; overshoot 4.7 %; gain -0.03 dB; a*b 0.996. Alternatives: R4=R5=R6=120 and R3=45.3: 526 MHz / 6.5 %; R4=R5=R6=200 and R3=127: 392 MHz / 2.2 %,,,,,,
+Summary,Not cross-checked in ngspice and not measured; the LMH6702 macromodel is a typical-curve model (note: its R42 = 80 ohm setting is for non-inverting use [?]); offset range and DC gain need the offset script re-run for the final set,,,,,,
+Summary,Supplier part numbers to be selected from the approved suppliers (TME / Conrad / Unite / Mouser) with a current stock check; LMH6702MF (SOT-23-5 variant) availability unchecked,,,,,,
