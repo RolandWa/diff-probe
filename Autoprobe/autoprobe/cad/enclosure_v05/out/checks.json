@@ -1,0 +1,125 @@
+{
+ "final_overlaps": {
+  "pcb|body": 0.0,
+  "pcb|shell": 0.0,
+  "j3|body": 0.0,
+  "j3|shell": 0.0,
+  "j3plug|body": 0.0,
+  "j3plug|shell": 0.0,
+  "u1|body": 0.0,
+  "u1|shell": 0.0,
+  "needles|body": 0.0,
+  "needles|shell": 0.0,
+  "plug|body": 0.0,
+  "plug|shell": 0.0,
+  "bush|pcb": 0.0,
+  "bush|j3": 0.0,
+  "bush|j3plug": 0.0,
+  "bush|u1": 0.0,
+  "bush|ffc": 0.0,
+  "bush|pin": 0.0,
+  "bush|coax": 0.0,
+  "bush|inserts": 0.0,
+  "bush|body": 0.0,
+  "bush|shell": 0.0,
+  "coax|body": 0.0,
+  "coax|shell": 0.0,
+  "ffc|body": 0.0,
+  "ffc|shell": 0.0,
+  "screws|body": 0.0,
+  "screws|shell": 0.0,
+  "inserts|body": 0.0,
+  "inserts|shell": 0.0,
+  "pin|shell": 0.0,
+  "setscrew|body": 0.0,
+  "setscrew|shell": 0.0,
+  "body|shell": 0.0,
+  "pin|pcb": 0.0
+ },
+ "lever": [
+  [
+   -60,
+   0.0,
+   2.654359387664954
+  ],
+  [
+   -50,
+   0.0,
+   0.0
+  ],
+  [
+   -40,
+   0.0,
+   0.0
+  ],
+  [
+   -30,
+   0.0,
+   0.0
+  ],
+  [
+   -20,
+   0.0,
+   0.0
+  ],
+  [
+   -10,
+   0.0,
+   0.0
+  ],
+  [
+   0,
+   0.0,
+   0.0
+  ],
+  [
+   10,
+   0.0,
+   0.0
+  ],
+  [
+   20,
+   0.0,
+   0.0
+  ],
+  [
+   30,
+   0.0,
+   0.0
+  ],
+  [
+   40,
+   0.0,
+   0.0
+  ],
+  [
+   50,
+   0.0,
+   0.0
+  ],
+  [
+   60,
+   0.0,
+   2.654359387664954
+  ]
+ ],
+ "ok": true,
+ "print": {
+  "AP-M-101-B_body": "SUPPORT NEEDED",
+  "AP-M-102-E_shell": "NO SUPPORT",
+  "AP-M-104-A_lever": "NO SUPPORT",
+  "AP-M-105-B_pcb_pin": "NO SUPPORT",
+  "AP-M-106-B_bush_fit_coupon": "NO SUPPORT",
+  "AP-M-107-B_cable_bush": "NO SUPPORT",
+  "AP-M-201-A_fixture_base": "NO SUPPORT"
+ },
+ "thin_ok": {
+  "AP-M-101-B_body": true,
+  "AP-M-102-E_shell": true,
+  "AP-M-104-A_lever": false,
+  "AP-M-105-B_pcb_pin": true,
+  "AP-M-106-B_bush_fit_coupon": true,
+  "AP-M-107-B_cable_bush": true,
+  "AP-M-201-A_fixture_base": true
+ }
+}

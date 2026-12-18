@@ -3984,7 +3984,7 @@
 			(fill
 				(type none)
 			)
-			(uuid fa67718d-350b-4aad-b3ae-f13c96101de2)
+			(uuid c9faabba-e305-4d40-8755-95fa8ca14d95)
 		)
 	)
 	(netclass_flag ""
@@ -10929,7 +10929,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10Ω"
+		(property "Value" "49.9Ω"
 			(at 133.35 134.3025 0)
 			(effects
 				(font

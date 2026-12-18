@@ -1,0 +1,24 @@
+Line,Supplier,OrderCode,Description,QtyNeeded,OrderQty,OrderMultiple,UnitNetPLN,LineNetPLN,StockChecked,LeadTimeOnShortage,Status,Notes
+1,TME,TK0045N.D127C200A,Spring test probe Tekon TK0045N rounded tip dia 1.27 CuBe 200 cN,9,12,1,4.63,55.56,40 pcs (2026-12-18),8 weeks,ORDER,3 spares; price tier 5+ (1+ 5.21; 25+ 4.05); contact barrels are soldered to the J1 pads: test one first [?]
+2,TME,031-6925,BNC plug Amphenol RF 31-6925 crimp+solder IP67 6 GHz,0,0,1,54.74,0.00,98 pcs (2026-12-18),17 weeks,DROPPED 2026-12-18,Replaced by the BNC plug end of the ready-made lead (line 10): user decision that the BNC plug sits inside the enclosure and the lead goes on to the diff-probe. Reorder only if the lead is not used
+3,TME,YWL50-0.45/1.3-BK,Coaxial cable Technokabel 50 ohm RG174 class dia 2.7 black,0,0,5 m,2.48,0.00,5031 m (2026-12-18),7 weeks,DROPPED 2026-12-18,The lead (line 10) already has its own RG-174 cable
+4,TME,LIYY4X0.14,Multicore cable HELU LiYY 4x0.14 mm2 dia 3.9 grey (18003),0.5 m,2 m,1 m,2.20,4.40,1594 m (2026-12-18),3 weeks,ORDER,Sold per metre; 2 m for trials and spare; the LiYY now leaves through the two-cable bush (v0.5)
+5,TME,FIX-3.0X23-PRO,Cable bend relief FIX&FASTEN bore 3.1 length 23,0,0,10,1.52,0.00,160 pcs (2026-12-18),4 weeks,DROPPED 2026-12-18,Cannot be threaded over the SMA plug (bore 3.1 vs 9.24 across corners) or the BNC plug; replaced by the printed two-cable bush AP-M-107-B (no purchase)
+6,TME,BR-DK22214,Label tape Brother DK-22214 12 mm x 30.48 m continuous (QL-700),1,1,1,35.96,35.96,18 pcs (2026-12-18),n/a,ORDER,Price range 33.76 to 35.96 PLN net; upper value used
+7,TME,B3/BN1936,Heat-set insert M3 Bossard BN 1936 (d2 4.5 x L 4.8),2,100,100,0.378,37.80,53800 pcs (2026-12-18),16 weeks,ORDER,Multiple of 100; 2 needed for the shell ears (the fixture lid was deleted) + spares for test pieces; verify the insert hole dia 4.0 in PETG on the ear test piece
+8,TME,M3X10/D912-A2,Screw M3x10 DIN 912 A2 hex socket 2.5 mm,2,100,100,0.0604,6.04,34800 pcs (2026-12-18),next delivery 2027-03-09,ORDER,2 for the shell ears (round counterbores in the body); pack of 100 (6.04 PLN)
+9,TME,B2.5X3/BN24,Set screw M2.5x3 DIN 913 hex socket 1.3 mm cone point Bossard 1025120,1,100,100,0.2541,25.41,2400 pcs (2026-12-18),5 weeks,ORDER (user buys),Locks the lever to the BNC nut; self-tapping into the dia 2.0 lever hole [?]
+,,,,,,,,,,,,
+,TME subtotal (net PLN),,,,,,,165.17,,,,Without transport and VAT (lines 1, 4, 6, 7, 8, 9)
+10,Mouser,523-095-850-249-018 (Amphenol RF 095-850-249-018),RF cable assembly BNC straight plug to SMA straight plug RG-174 50 ohm 6 GHz 18 in (457.2 mm),1,1,1,108.11,108.11,15 pcs (2026-12-18),14 weeks,ORDER,User decision 2026-12-18: the lead carries the oscilloscope signal; its BNC plug sits inside the enclosure (replaces the 031-6925 + coax) and the SMA end goes to the diff-probe. **16 in does not exist in the series; the user confirmed 2026-12-18 that 16 or 18 in is fine, so 18 in is ordered.** Plug nut size is read from the drawing (14.5) [?]: measure the real plug. Price as displayed by Mouser Poland (VAT status not stated); 91.92 each from 10. Drawing saved in Mechanical_Hardware_Database\RF_Connectors
+,Mouser subtotal (PLN as displayed),,,,,,,108.11,,,,Without transport
+,Total (TME net + Mouser as displayed),,,,,,,273.28,,,,Two suppliers = two orders and two shipments (was 355.62 before the BNC plug, coax and relief were dropped)
+,,,,,,,,,,,,
+H1,TME,MX-502439-0400,Molex CLIK-Mate 502439-0400 plug housing 2.00 mm 4 pos (no contacts) for the J3 mating plug,1,,,0.4228,,2700 pcs (2026-12-18),,HOLD,Series match with the PCB receptacle 502494-0470 (2.00 mm) is by Molex naming only; crimp terminals and a crimp tool are not identified. Verify in the Molex datasheet before ordering
+H2,TME,not selected,Crimp terminals for 502439 (AWG 26 to 30; LiYY 0.14 mm2 is about AWG 26),4,,,,,,,HOLD,Part number not verified: do not order a substitute
+H3,not selected,not selected,Hex crimp tool or die 0.178 in (4.52 mm) for the BNC ferrule,0,,,,,,,DROPPED 2026-12-18,No longer needed: the BNC plug is part of the ready-made lead (the crimp for the J3 terminals is still open: H2)
+,,,,,,,,,,,,
+O1,own,,Filament white PETG (all printed parts),,,,,,,,OWN,Load PETG in the AMS slot per HARDWARE_CATALOG.md
+O2,own,,Hex keys 2.5 mm (M3) and 1.3 mm (M2.5 set screw),,,,,,,,OWN [?],Assumed owned; confirm the 1.3 mm key
+O3,own,,Soldering iron with a fine chisel tip (about 1.5 mm),,,,,,,,OWN [?],Assumed owned
+O4,optional,,Cable ties about 2.5 mm for the LiYY cable inside the shell,,,,,,,,OPTIONAL,Strain relief of the LiYY cable; not selected

@@ -537,7 +537,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "diff-probe.kicad_pro",
+    "filename": "diff-probe.kicad_pcb_v1.kicad_pro",
     "version": 3
   },
   "net_settings": {

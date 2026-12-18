@@ -1,0 +1,25 @@
+Item,Quantity,Supplier,OrderCode,Status,Notes
+AP-M-101-B body (3D print),1,own print,,STL part 1 with the hex pockets replaced by round counterbores dia 6.2 x 3.3,white PETG; print front (scope) face UP
+AP-M-102-E shell (3D print),1,own print,,design v0.5 (v0.4 + 8.6 mm longer rear; dia 11.5 rear hole for the two-cable bush; LiYY hole blind; wall pads round the insert holes; 45 degree guide taper; thin-feature fixes),white PETG; print REAR END DOWN; slicer support: see README
+AP-M-104-B lever reinforced (3D print),1,own print,,original lever + elliptical post 9.2 x 5.6 + arm web 5.6 wide (lever_reinforce.py); factor 1.5 at 0.5 N.m [?],white PETG; ring face down; the author's ring side unchanged; radial dia 2.0 hole = socket of the M2.5 set screw; AP-M-104-A kept for comparison
+AP-M-105-B PCB retaining pin (3D print),2,own print,,design v0.5 (head 1.2 thick standing 0.5 mm proud of the flat wall; shaft 3.1; slot 0.8),1 needed + 1 spare; push rivet through the H1 hole; print head down
+AP-M-106-B bush fit coupon (3D print),1,own print,,design v0.5,plate with the dia 11.5 hole and the countersink: print first to test the bush fit (PETG)
+AP-M-107-B cable bush for TWO cables (3D print),2,own print,,design v0.5 reference design (RF lead + LiYY; wall 1.6; 3 barbed tongues + 3 posts; stadium relief),print 2 (1 spare); tongue end down; small tree supports in the slicer (see README); see Mechanical_Hardware_Database\reference_designs\CABLE_BUSH_SNAP_IN.md
+AP-M-201-A soldering fixture (3D print),1,own print,,design v0.4 (unchanged; one part; the lid AP-M-202-A was deleted),X up (bottom down)
+"Screw M3x10 DIN 912, A2 (hex socket 2.5 mm)",2,TME,M3X10/D912-A2,34800 in stock 2026-12-18; 6.04 PLN per 100,2 for the shell ears; pack of 100; heads recessed 0.4 mm in the round counterbores
+"Heat-set insert M3 Bossard BN 1936 (d2 4.5 x L 4.8; hole 4.0)",2,TME,B3/BN1936,53800 in stock 2026-12-18; 0.378 PLN net each from 100 pcs,multiple 100 (2 needed for the shell ears; the rest are spares for test pieces); alternative BN 1036 (B3/BN1036; 10 pcs; L 3.0) [?]
+"Set screw M2.5x3 DIN 913 (hex socket 1.3 mm, cone point), Bossard 1025120",1,TME,B2.5X3/BN24,2400 in stock 2026-12-18; 0.2541 PLN net each from 100 pcs (25.41 PLN per pack),multiple 100 (1 needed); user buys (decision 2026-12-18); locks the lever to the plug nut; hex key 1.3 mm; self-tapping into the dia 2.0 lever hole [?]
+Test needle Tekon TK0045N.D127C200A,12,TME,TK0045N.D127C200A,40 in stock 2026-12-18,9 needed + 3 spare; 4.63 PLN each from 5 pcs; rounded tip; solder test on one needle first [?]
+BNC plug Amphenol RF 31-6925 (crimp+solder IP67) - DROPPED 2026-12-18,0,TME,031-6925,replaced by the BNC end of the ready-made lead (Mouser line below),user decision: BNC plug inside the enclosure on the ready-made BNC-SMA lead
+Coaxial cable Technokabel YWL50-0.45/1.3-BK - DROPPED 2026-12-18,0,TME,YWL50-0.45/1.3-BK,replaced by the RG-174 cable of the ready-made lead,
+Multicore cable HELU LiYY 4x0.14 mm2 (dia 3.9 mm),1 m,TME,LIYY4X0.14,1594 m in stock 2026-12-18; 2.20 PLN/m net,"4 wires to the J3 mating plug; slide the bush on from the free end first (bore 8.2, lobe 4.4) and then crimp the plug; the free end must not carry a connector wider than the lobe [?]; sold per metre"
+Bend relief FIX&FASTEN FIX-3.0X23-PRO - DROPPED 2026-12-18,0,TME,FIX-3.0X23-PRO,replaced by the printed cable bush AP-M-107-B,cannot be threaded over the SMA plug (bore 3.1 vs 9.24 across corners)
+Label tape Brother DK-22214 (12 mm x 30.48 m continuous),1,TME,BR-DK22214,18 in stock 2026-12-18; 33.76-35.96 PLN net,printed on Brother QL-700 and cut to 32 mm; Avery Zweckform laser labels (Conrad) not selected
+Heat-shrink sleeve,1,included with 031-6925,,,may be trimmed
+RF cable assembly Amphenol RF 095-850-249-018 (BNC plug to SMA plug; RG-174; 18 in),1,Mouser,523-095-850-249-018,15 in stock 2026-12-18; 108.11 PLN (Mouser PL),user decision: carries the oscilloscope signal; BNC plug end inside the enclosure; SMA end goes to the diff-probe; 16 in does not exist in the series (3/6/12/18/24/36/72 in): 18 in chosen [?]; drawing in Mechanical_Hardware_Database\RF_Connectors
+Hex crimp die 0.178 in (4.52 mm) for the ferrule - DROPPED 2026-12-18,0,not selected,,not needed,the BNC plug is part of the ready-made lead
+Molex CLIK-Mate mating plug with leads for J3 (502494-0470),1,not selected,,open,part number of the mating plug not verified
+Hex key 2.5 mm,1,own tool,,assumed owned [?],for the M3 DIN 912 screws
+Hex key 1.3 mm,1,own tool,,assumed owned [?],for the M2.5 set screw
+Soldering iron with fine chisel tip (about 1.5 mm),1,own tool,,assumed owned [?],for the needle barrels in the fixture; fixture is PLA/PETG: keep the iron off the plastic
+Cable tie (about 2.5 mm) for the LiYY cable inside the shell,1,not selected,,optional,strain relief of the LiYY cable (no relief part)

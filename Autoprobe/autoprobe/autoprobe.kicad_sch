@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "Autoprobe DIY")
-		(date "2022-08-20")
+		(date "2026-12-18")
 		(rev "0.1")
 	)
 	(lib_symbols
@@ -2587,7 +2587,7 @@
 			(uuid "23ad3d99-a3c8-4447-aab8-ccaeb817d9a8")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "J2")
 					(unit 1)
@@ -2654,7 +2654,7 @@
 			(uuid "10b0f386-fb1f-4174-81fe-bff55cfae332")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR09")
 					(unit 1)
@@ -2729,7 +2729,7 @@
 			(uuid "85fb9784-d492-4e53-8441-f0644097f2ab")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "J3")
 					(unit 1)
@@ -2796,7 +2796,7 @@
 			(uuid "20a20117-402b-41ce-838e-fbf830b0e92d")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR010")
 					(unit 1)
@@ -2885,7 +2885,7 @@
 			(uuid "8142d9b8-88bb-48bf-b682-1efbc40d32c3")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "J1")
 					(unit 1)
@@ -2952,7 +2952,7 @@
 			(uuid "df456312-fad6-4ecb-898d-70db4363b848")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR02")
 					(unit 1)
@@ -3018,7 +3018,7 @@
 			(uuid "640d062a-8e75-469c-ad2c-4c2b20cf8cac")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR06")
 					(unit 1)
@@ -3084,7 +3084,7 @@
 			(uuid "d750052c-70ab-4c06-a0b5-4ec5aeb17b1a")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR04")
 					(unit 1)
@@ -3151,7 +3151,7 @@
 			(uuid "a65861c9-badc-4d42-8920-d40bad50c02b")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR01")
 					(unit 1)
@@ -3217,7 +3217,7 @@
 			(uuid "92f017fa-f830-43f2-a72b-67be2a0a2fa0")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR011")
 					(unit 1)
@@ -3283,7 +3283,7 @@
 			(uuid "cf960ce1-f8f6-4348-bce0-5117984367fe")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR05")
 					(unit 1)
@@ -3349,7 +3349,7 @@
 			(uuid "7b1f8f2c-926c-4a79-8783-bb006ad276d8")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR08")
 					(unit 1)
@@ -3412,6 +3412,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C114502"
+			(at 156.9594 82.6602 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "b8c2715b-69ff-4044-9504-8092bcee0715")
 		)
@@ -3437,7 +3446,7 @@
 			(uuid "5ebf3337-3a86-42f7-9c52-9c27c652e3d6")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "U1")
 					(unit 1)
@@ -3497,6 +3506,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C5126026"
+			(at 86.36 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "b4859f99-c453-4c8b-8c71-4afaf8da0833")
 		)
@@ -3504,7 +3522,7 @@
 			(uuid "4a08f468-8846-472c-966d-41addf0b2d29")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "R1")
 					(unit 1)
@@ -3564,6 +3582,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C2906885"
+			(at 95.25 80.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "fcd71142-413d-497a-883e-8c5393aad8c7")
 		)
@@ -3571,7 +3598,7 @@
 			(uuid "90d750be-3fdb-4b07-ad6f-2686ab63ca0b")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "R3")
 					(unit 1)
@@ -3634,6 +3661,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C1525"
+			(at 99.441 99.4953 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "2b43f84a-26dd-42c1-b663-67c6c0dd7c2c")
 		)
@@ -3641,7 +3677,7 @@
 			(uuid "bc1a8ed0-9887-4e56-a2c8-5da00d2eba7e")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "C1")
 					(unit 1)
@@ -3701,6 +3737,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C22369185"
+			(at 87.63 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "8596c0f1-3578-4c42-9208-2ab6c2ca6080")
 		)
@@ -3708,7 +3753,7 @@
 			(uuid "a20b4dc5-2502-43c5-9e13-22260a1e7a4e")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "R2")
 					(unit 1)
@@ -3772,7 +3817,7 @@
 			)
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "H1")
 					(unit 1)
@@ -3838,7 +3883,7 @@
 			(uuid "a161815a-cbb1-4225-943d-7e3577c36fa7")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR03")
 					(unit 1)
@@ -3905,7 +3950,7 @@
 			(uuid "02f7d14a-2751-419d-84e9-0b172264d7f7")
 		)
 		(instances
-			(project ""
+			(project "autoprobe"
 				(path "/83ee7cec-2048-4767-855b-9f2a0ce2b0d6"
 					(reference "#PWR07")
 					(unit 1)

@@ -1,0 +1,3 @@
+slice of all plates: rc=0 Success.
+plate 1 (Fit test and fixture (print first)): time=1h 1m 16s; total estimated time: 1h 6m 37s filament=19.12 g layers=136 support-blocks=108 floating-shell=17 overhang-wall=8 bridge=7
+plate 2 (Enclosure body, shell, lever): time=1h 38m 1s; total estimated time: 1h 43m 22s filament=19.38 g layers=337 support-blocks=25 floating-shell=6 overhang-wall=56 bridge=8
