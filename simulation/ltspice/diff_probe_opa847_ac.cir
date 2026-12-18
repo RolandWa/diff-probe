@@ -1,0 +1,69 @@
+* diff_probe_opa847_ac.cir - LTspice AC simulation of the diff-probe (2 x OPA847): original parts versus the optimal R||C set
+*
+* PURPOSE  Reproduces the ngspice study (D:\Ansys_proj\diff_probe_sim\README.md, addendum 2026-12-18) in LTspice. .step opt = 0 is the schematic as drawn
+*          (R1=R2=100, R3..R6=1k, R7=49.9, no capacitors), opt = 1 is the optimal set (E96 / C0G E24) listed in doc\BOM_OPA847_optimal_RC.csv.
+* USAGE    Open in LTspice (File > Open > this file > Run) or headless:  LTspice64.exe -b diff_probe_opa847_ac.cir   (writes .raw and .log next to the file).
+*          Needs the TI model ..\..\kicad\OPA847.lib (relative to this folder; TINA/PSpice model, subckt OPA847_Model + - V+ V- Out Dis).
+*          Plot V(outpad) (gain; 0 dB at low frequency) - the .meas lines in the log give f3 (-3 dB) and the peaking for each step.
+* PARAMETERS  opt: 0 = original, 1 = optimal parts (stepped).  cload: output shunt capacitance in F; 0 = matched 50 ohm scope only (as in the optimizer),
+*          102p = the schematic's load model of the scope input plus about 1 m of coax.  voff: voltage on the AutoProbe offset pin 3 [V], 0 = none.
+* STATUS   2026-12-18, simulation only, not measured. LTspice: opt=0 -3 dB 398 MHz with +22 dB peaking; opt=1 (ngspice optimum) 198-209 MHz; opt=2 (LTspice robust optimum) about 720 MHz, peaking 0.2 dB.
+* CHANGES  nothing outside this folder; only writes .raw / .log.
+
+.include ..\..\kicad\OPA847.lib
+
+.param opt=2 cload=0 voff=0 padc=0.15p
+.step param opt list 0 1 2
+
+* part values: original when opt=0, optimal when opt=1 (resistors in ohm, capacitors in farad; 1f placeholders keep zero-valued capacitors legal)
+* opt = 0: as drawn in KiCad; 1: ngspice optimum (E96/E24); 2: LTspice robust optimum (probe_opa847_ltspice_robust.py). padc = 0.15 pF pad capacitance assumed across EVERY place (also unfitted ones), as in the optimiser.
+.param r1v={if(opt==2,348,if(opt==1,348,100))} r3v={if(opt==2,348,if(opt==1,240,1k))} r4v={if(opt==2,178,if(opt==1,124,1k))} r5v={if(opt==2,348,if(opt==1,240,1k))} r6v={if(opt==2,604,if(opt==1,464,1k))} r7v={if(opt==2,95.3,if(opt==1,97.6,49.9))}
+.param c1v={if(opt==2,3.9p,if(opt==1,3.0p,0))+padc} c3v={if(opt==2,4.7p,0)+padc} c4v={if(opt==2,3.6p,if(opt==1,6.2p,0))+padc} c5v={padc} c6v={if(opt==2,1.6p,if(opt==1,2.4p,0))+padc} c7v={if(opt==2,1.0p,0)+padc}
+
+* supplies +5 V / -5 V (the OPA847 is a 5 V supply part, see the schematic note); DIS tied to V+ = amplifier enabled
+V3 vp 0 5
+V4 vn 0 -5
+* differential AC source across the probe pads, 0.1 V common mode as in the KiCad simulation
+V1 pad_p pad_n 0 AC 1
+V2 pad_n 0 0.1
+* offset input (net /offset): the AutoProbe voltage on pin 3, filtered by C16 and divided by R9 / R10
+V5 offset 0 {voff}
+C16 offset 0 100n
+R9 offset offset_prec 99k
+R10 offset_prec 0 1k
+C13 offset_prec 0 1n
+
+* input series resistors R1 / R2 (+ capacitors C1 / C2 piggy-backed across the same pads)
+R1 pad_p in_p {r1v}
+R2 pad_n in_n {r1v}
+C1 pad_p in_p {c1v}
+C2 pad_n in_n {c1v}
+* stage 1 (U1): R3 from the offset node to the inverting input, R4 feedback (+ C4 across R4)
+XU1 in_n u1m vp vn u1out vp OPA847_Model
+R3 offset_prec u1m {r3v}
+R4 u1m u1out {r4v}
+C4 u1m u1out {c4v}
+* stage 2 (U2): R5 from U1 output to the inverting input, R6 feedback (+ C6 across R6)
+XU2 in_p u2m vp vn out vp OPA847_Model
+R5 u1out u2m {r5v}
+R6 u2m out {r6v}
+C6 u2m out {c6v}
+C3 offset_prec u1m {c3v}
+C5r u1out u2m {c5v}
+C7 out outpad {c7v}
+* output series resistor and the scope input: 50 ohm (+ optional 102 pF)
+R7 out outpad {r7v}
+R8 outpad 0 50
+C11 outpad 0 {cload+1f}
+* supply decoupling (22 uF / 1 uF input filters are omitted: ideal supplies)
+C10 vp 0 100n
+C5 vn 0 100n
+
+.ac dec 100 1Meg 10G
+
+* gain at 2 MHz is the reference (0 dB); f3 = first frequency where the gain is 3 dB below it; peak = maximum above the reference
+.meas AC g0 FIND mag(v(outpad)) AT 2Meg
+.meas AC f3 WHEN mag(v(outpad))=g0*0.70795 CROSS=1
+.meas AC gpk MAX mag(v(outpad))
+.meas AC peak_db param 20*log10(gpk/g0)
+.end

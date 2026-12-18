@@ -1,0 +1,52 @@
+* diff_probe_opa847_tran.cir - LTspice step response of the diff-probe (2 x OPA847): original parts versus the optimal R||C set
+*
+* PURPOSE  100 mV differential step with a 100 ps edge into the matched 50 ohm scope input; shows overshoot / ringing of the schematic as drawn (opt = 0) and of the optimal set (opt = 1).
+*          Same circuit and parameters as diff_probe_opa847_ac.cir (read its header). LTspice allows one analysis per file, hence the second file.
+* USAGE    Open in LTspice and run, or headless:  LTspice64.exe -b diff_probe_opa847_tran.cir.  Needs ..\..\kicad\OPA847.lib (TI TINA/PSpice model).
+*          Plot V(outpad); expected from ngspice: opt = 1 overshoot about 2 %, settled within 3 % after 7 ns; opt = 0 rings with several hundred percent overshoot.
+* PARAMETERS  opt (stepped 0 / 1), cload (F, output shunt capacitance, 0 = matched 50 ohm only), voff (V, AutoProbe offset pin voltage).
+* STATUS   2026-12-18, simulation only, not measured.
+
+.include ..\..\kicad\OPA847.lib
+
+.param opt=2 cload=0 voff=0 padc=0.15p
+.step param opt list 0 1 2
+
+* opt = 0: as drawn in KiCad; 1: ngspice optimum (E96/E24); 2: LTspice robust optimum (probe_opa847_ltspice_robust.py). padc = 0.15 pF pad capacitance assumed across EVERY place (also unfitted ones).
+.param r1v={if(opt==2,348,if(opt==1,348,100))} r3v={if(opt==2,348,if(opt==1,240,1k))} r4v={if(opt==2,178,if(opt==1,124,1k))} r5v={if(opt==2,348,if(opt==1,240,1k))} r6v={if(opt==2,604,if(opt==1,464,1k))} r7v={if(opt==2,95.3,if(opt==1,97.6,49.9))}
+.param c1v={if(opt==2,3.9p,if(opt==1,3.0p,0))+padc} c3v={if(opt==2,4.7p,0)+padc} c4v={if(opt==2,3.6p,if(opt==1,6.2p,0))+padc} c5v={padc} c6v={if(opt==2,1.6p,if(opt==1,2.4p,0))+padc} c7v={if(opt==2,1.0p,0)+padc}
+
+V3 vp 0 5
+V4 vn 0 -5
+* 100 mV differential step, 100 ps rise / fall, 50 ns wide, starts at 1 ns
+V1 pad_p pad_n 0 PULSE(0 0.1 1n 100p 100p 50n 100n)
+V2 pad_n 0 0.1
+V5 offset 0 {voff}
+C16 offset 0 100n
+R9 offset offset_prec 99k
+R10 offset_prec 0 1k
+C13 offset_prec 0 1n
+
+R1 pad_p in_p {r1v}
+R2 pad_n in_n {r1v}
+C1 pad_p in_p {c1v}
+C2 pad_n in_n {c1v}
+XU1 in_n u1m vp vn u1out vp OPA847_Model
+R3 offset_prec u1m {r3v}
+R4 u1m u1out {r4v}
+C4 u1m u1out {c4v}
+XU2 in_p u2m vp vn out vp OPA847_Model
+R5 u1out u2m {r5v}
+R6 u2m out {r6v}
+C6 u2m out {c6v}
+C3 offset_prec u1m {c3v}
+C5r u1out u2m {c5v}
+C7 out outpad {c7v}
+R7 out outpad {r7v}
+R8 outpad 0 50
+C11 outpad 0 {cload+1f}
+C10 vp 0 100n
+C5 vn 0 100n
+
+.tran 0 20n 0 10p
+.end

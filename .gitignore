@@ -1,2 +1,5 @@
 /kicad/diff-probe-backups
 /Autoprobe/autoprobe/autoprobe-backups
+/simulation/ltspice/*.raw
+/simulation/ltspice/*.log
+/simulation/ltspice/*.db

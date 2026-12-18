@@ -1,0 +1,14 @@
+* xcheck_opa847_g12.cir - OPA847 non-inverting gain +12 (RF = 432, RG = 39.2, RL = 100 ohm, +-5 V): datasheet closed-loop bandwidth about 600 MHz (SBOS251E, G = +12, RG = 39.2 ohm)
+* PURPOSE  cross-check of the TI TINA model in LTspice (original lib) and ngspice (converted lib): do both reproduce the datasheet AC response?
+* USAGE   LTspice: open and run (include path relative to ...\diff-probe\simulation\ltspice\); ngspice: see xcheck_opa847_g12.py in D:\Ansys_proj\diff_probe_sim.
+* STATUS  2026-12-18, simulation only.
+.include ..\..\kicad\OPA847.lib
+V3 vp 0 5
+V4 vn 0 -5
+Vin in 0 0 AC 1
+XU1 in inv vp vn out vp OPA847_Model
+RF inv out 432
+RG inv 0 39.2
+RL out 0 100
+.ac dec 100 1Meg 10G
+.end

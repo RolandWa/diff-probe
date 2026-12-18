@@ -35,6 +35,56 @@ Branch `Autoprobe_interface` (current state)
 * Reference material for the enclosure style (Keysight 1152A) is in
   `Autoprobe/autoprobe/cad/reference_1152A/`.
 
+OPA847 variant: component values for a flat response (simulation only)
+=====================================================================
+
+The OPA847 is a decompensated amplifier (stable from a noise gain of about 12), but this
+differential circuit runs both stages at a noise gain of about 2. With the values as drawn
+(R1 = R2 = 100, R3..R6 = 1k, R7 = 49.9) the simulated response peaks (+12.7 dB in ngspice,
++22 dB in LTspice) and the step response rings. Using only the existing resistor pads
+(a capacitor may be soldered across a resistor, "two parts in one place"), an optimizer found
+the following set (LTspice-based optimisation with a Monte Carlo robustness ranking, rounded to
+E96 resistors and C0G E24 capacitors, 0402). Full list with quantities:
+[doc/BOM_OPA847_optimal_RC.csv](doc/BOM_OPA847_optimal_RC.csv).
+
+| Ref | Original | Optimal | Capacitor across the resistor |
+|---|---|---|---|
+| R1, R2 (input series) | 100 | **348 ohm** | **3.9 pF** |
+| R3 (U1 input resistor) | 1k | **348 ohm** | **4.7 pF** |
+| R4 (U1 feedback) | 1k | **178 ohm** | **3.6 pF** |
+| R5 (U2 input resistor) | 1k | **348 ohm** | none |
+| R6 (U2 feedback) | 1k | **604 ohm** | **1.6 pF** |
+| R7 (output series) | 49.9 | **95.3 ohm** | **1.0 pF** |
+
+Simulation results (matched 50 ohm scope input, gain 0 dB at 2 MHz, 0.15 pF pad capacitance
+assumed across every place [?]):
+
+| Simulator | Parts | -3 dB | Peaking | Step overshoot |
+|---|---|---|---|---|
+| LTspice 26 | as drawn | 437 MHz | +23 dB at 229 MHz | 99-300 % (rings) |
+| LTspice 26 | **optimal set above** | **724 MHz** (Monte Carlo 676 / 719 / 757 MHz, 5/50/95 %, R 1 %, C +-0.25 pF; 706-738 MHz with C +-0.1 pF) | 0.24 dB (worst 1.8 dB, resp. 0.9 dB) | 0 % |
+| ngspice-46 | as drawn | 300 MHz | +12.7 dB | 510 % |
+| ngspice-46 | optimal set above | 541-584 MHz | 1.9-2.8 dB | 8.6 % |
+
+The gain at 2 MHz of the optimal set is -0.53 dB (output series resistor 95.3 ohm into 50 ohm).
+An earlier set found with ngspice (R3 = R5 = 240, R4 = 124, R6 = 464, R7 = 97.6, C 3.0 / 6.2 / 2.4 pF)
+gave 541 MHz in ngspice but only about 200 MHz in LTspice; it was replaced.
+
+**Caution:** the two simulators agree on the operating point (24.1 mV and 26.6 mV output
+offset) but not on the small-signal response of the same TI OPA847 model (also for a plain
+gain of +12 stage: peaking 5.3 dB in ngspice, 2.9 dB in LTspice; the datasheet gives about
+600 MHz). The set is therefore **not measured and only partly confirmed** (both simulators give
+a usable, flat-ish response with it, but the numbers differ by 25 %); order spare capacitor values
+for tuning and measure the response before relying on it. The OPA847 remains a poor choice for
+this circuit; the LMH6702 (SOT-23-5, same footprint) with R3..R6 = 237 ohm gave 502 MHz flat in
+ngspice ([doc/OPAMP_REPLACEMENT_NOTES.md](doc/OPAMP_REPLACEMENT_NOTES.md)), not yet cross-checked in
+LTspice. R3 is also the series resistor of the offset network: with the new R3 the offset input
+is about 4 times less sensitive (0.79 mV of output per V on the AutoProbe offset pin instead
+of 2.51 mV, ngspice) and the DC gain is affected by the source impedance of the offset
+network, see the offset section / `doc/OFFSET_DESIGN.md`.
+LTspice netlists and the schematic (AC, step response and `diff_probe_opa847.asc`, parameter
+`opt` = 0 as drawn / 1 earlier ngspice set / 2 final set): [simulation/ltspice/](simulation/ltspice/).
+
 An almost GHZ active differential probe
 =======================================
 
