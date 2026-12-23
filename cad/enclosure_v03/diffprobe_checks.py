@@ -42,7 +42,7 @@ import thin_feature_check as tf
 
 TOL_SEATED = 0.5
 SWEEP_STEP = 1.0
-GATED = ("DP-M-101-D_tray", "DP-M-102-D_cap", "DP-M-104-A_cable_clip", "DP-M-106-D_rear_slot_coupon", "DP-M-107-D_snap_coupon_tray", "DP-M-108-D_snap_coupon_cap", "DP-M-109-D_stem_fit_coupon")
+GATED = ("DP-M-101-D_tray", "DP-M-102-D_cap", "DP-M-104-B_cable_clip", "DP-M-106-D_rear_slot_coupon", "DP-M-107-D_snap_coupon_tray", "DP-M-108-D_snap_coupon_cap", "DP-M-109-D_stem_fit_coupon")
 PCBSET = ["ref_pcb", "ref_comp_top", "ref_comp_bot", "ref_j3", "ref_led", "ref_j1", "ref_sma"]
 CARRIED = PCBSET + ["ref_plug", "wires", "jacket", "ref_tie"]      # everything that is lowered with the PCB assembly (J3 plug mated, cores, LiYY jacket)
 
@@ -108,18 +108,19 @@ def j3_slide_info(B, P, say):
 
 
 def clip_sweeps(B, P):
-    """Cable insertion into the flexed clip: the RF cable (slot towards +y) and the 4-wire cable (slot towards -y) are pushed through their slots; cables are cylinders along z."""
+    """Cable insertion into the flexed clip DP-M-104-B (shared master geometry): the RF cable (slot towards +y) and the 4-wire cable (slot towards -y) are pushed through their slots with the long arm flexed
+    (the short stub is rigid); cables are cylinders along z."""
+    cc = B.cclip
     prof, units = B.clip_profile()
     out = []
-    for i, (cx, rb, d, up) in enumerate(units):
-        cab = trimesh.creation.cylinder(radius=d / 2.0, height=B.CLIP_H + 6.0, sections=48)
-        cab.apply_translation([cx, 0.0, B.CLIP_H / 2.0])
+    for i, (cx, rb, d, s, m) in enumerate(units):
+        cab = trimesh.creation.cylinder(radius=d / 2.0, height=cc.CLIP_H + 6.0, sections=48)
+        cab.apply_translation([cx, 0.0, cc.CLIP_H / 2.0])
         P["clip_cable%d" % i] = cab
-        L = rb + B.CLIP_WALL + B.CLIP_ARM + 8.0
-        out.append(dict(name="C%d cable dia %.1f pushed through the slot of the flexed clip" % (i + 2, d), moving=["clip_cable%d" % i], fixed=["clip_f"], direction=[0, -up, 0],
-                        offsets=asw.offsets(-L, 0, 0.5), note="arms flexed to cable dia + 0.05 (rigid sweep); relaxed clip: seated overlap tested below"))
+        L = cc.LONG_TIP + d / 2.0 + 3.0
+        out.append(dict(name="C%d cable dia %.1f pushed through the slot of the flexed clip" % (i + 2, d), moving=["clip_cable%d" % i], fixed=["clip_f"], direction=[0, -s, 0],
+                        offsets=asw.offsets(-L, 0, 0.5), note="long arm flexed (lip moved out), stub rigid (rigid sweep); relaxed clip: seated overlap tested in cable_clip.py"))
     return out
-
 
 def led_rays(B, P, say):
     """Rays from the LED emitting face to the plane 0.5 mm in front of the wings (the beam leaves through the open front below the board), against tray, cap, PCB, B-side parts, header."""
@@ -178,7 +179,7 @@ def print_orientations(B, P):
     out["DP-M-107-D_snap_coupon_tray"] = (tilt(P["snap_tray"]), "slab of the real tray (wall, lower body, groove), inclined underside on the bed")
     out["DP-M-108-D_snap_coupon_cap"] = (flip(P["snap_cap"]), "slab of the real cap (plate, top arc, skirt, one curved tongue with hook)")
     out["DP-M-109-D_stem_fit_coupon"] = (lay(P["coupon_stem"]), "pegs lying along the bed, 7.8 / 7.9 / 8.0 / 8.1, lower arc flat")
-    out["DP-M-104-A_cable_clip"] = (lay(P["clip"]), "standing 8 mm tall on its plan profile: arms bend in the layer plane, no support")
+    out["DP-M-104-B_cable_clip"] = (lay(P["clip"]), "standing 8 mm tall on its plan profile: arms bend in the layer plane, no support (shared part, master cable_clip.py)")
     return out
 
 
@@ -200,7 +201,7 @@ def dimension_audit(B, P, fg, say):
     say("  REAR slot: wide part %.2f (neck dia %.2f), narrow part %.2f below z %.2f (LiYY dia %.1f at z %.2f, top %.2f; nut corner bottom %.2f), cap tab half width %.1f" % (
         B.SLOT_W, 2 * B.SMA_NECK_R, B.CAB_SLOT_W, B.Z_SLOT_STEP, B.CABLE_D, B.CAB_Z, B.CAB_Z + B.CABLE_D / 2, -B.NUT_R, B.TAB_HW))
     say("  total: %.2f long x %.2f wide x %.2f high (label face z %.2f, back face z %.2f); with the stem %.2f long; section corner radii top %.1f / back %.1f, plan R %.1f" % (
-        B.X_RO - B.X_FW, 2 * B.HW, B.Z_TOP - B.Z_BOT, B.Z_TOP, B.Z_BOT, B.X_RO + B.STEM_L - B.X_FW, B.RC_TOP, B.RC_BOT, B.R_CORNER))
+        B.X_RO - B.X_FW, 2 * B.HW, B.Z_TOP - B.Z_BOT, B.Z_TOP, B.Z_BOT, B.STEM_TIP_X - B.X_FW, B.RC_TOP, B.RC_BOT, B.R_CORNER))
     keys = ["X_FW", "X_FC", "X_FI", "X_RI", "X_RO", "NUT_CLEAR", "SMA_FLANGE_X", "SMA_THREAD_X0", "HW", "Z_TOP", "Z_BOT", "Z_CEIL", "Z_FT", "CAB_Z", "RC_TOP", "RC_BOT", "R_CORNER", "STEM_D", "STEM_Y", "STEM_Z", "STEM_L",
             "SLOT_W", "CAB_SLOT_W", "Z_SLOT_STEP", "TAB_HW", "Z_SEAM_C", "Z_SEAM_T", "Z_SIDE_TOP", "M_SLOPE", "THETA_DEG", "TV", "X_BOT_FLAT", "X_FLOOR_FLAT", "X_RAIL0", "STEM_TIP_X", "NOSE_STANDOFF", "UNDER_T"]
     json.dump({k: getattr(B, k) for k in keys}, open(os.path.join(B.HERE, "out", "outline_v03.json"), "w"), indent=1)

@@ -10,7 +10,7 @@ PURPOSE
         +x PCB stop blocks, front wing blocks + PCB slit, open front below the board, printed STEM (dia 8, lying, 16 mm).
       * CAP: plate with the sticker recess, curved shell tongues (6) with hooks, front wall behind the resistors, rear tab that closes the slot above the SMA neck, 4 PCB hold-down pillars.
       * REV D (2026-12-23 12:40): the underside is an inclined flat plane (DUT plane) anchored at the nose-tip bottom edge; its slope is computed from every B-side part (wedge_slope(): 0.334 = 18.45 deg, bound by C5 / C21 / the LED);\n        behind x 152.85 the flat rear bottom (z -11.0) stays above the plane; sloped floor 1.6 perpendicular; front block under the board removed; stem dia 8 x 10 mm (user answer); tongues 3 per side, width 7, from x 144.\n      * LiYY strain relief: NO bush. The 4-wire cable lies in the rear slot saddle (4.4 wide below the step), a cable tie around the jacket inside the wall is the anchor (tie ring is wider than the slot).
-      * Optional accessory DP-M-104-A cable clip (unchanged from v01 / v02): bundles RF lead + LiYY outside.
+      * Cable clip DP-M-104-B (SHARED standard part, master in ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\, compact diagonal-arm revision of DP-M-104-A): bundles RF lead + LiYY outside; imported, not redesigned here.
       * Coupons (plate 1): rear slot coupon, snap slabs, stem fit coupon; check models (PCB, keep-outs, J3 header and plug, SMA jack, the lead's SMA plug + sleeve, LED, cables, 8 mm wrench).
     Then: seated overlaps, assembly-sequence sweeps (assembly_sweep.py), LED line-of-sight rays, overhang screening, thin-feature gate (thin_feature_check.py) -> out\\checks.txt / checks.json.
 
@@ -44,6 +44,8 @@ from shapely.ops import unary_union
 sys.path.insert(0, r"D:\Ansys_proj\Mechanical_Hardware_Database\scripts")
 import assembly_sweep as asw  # noqa: E402
 import mech_cad_lib as mc  # noqa: E402
+sys.path.insert(0, r"C:\Users\RWache\OneDrive - Rockwell Automation, Inc\Simulation tools\kicad_proj\diff-probe\Autoprobe\autoprobe\cad\cable_clip")   # shared master clip generator (DP-M-104-B)
+import cable_clip as cclip  # noqa: E402
 import printability_check as pc  # noqa: E402
 import thin_feature_check as tf  # noqa: E402
 
@@ -163,11 +165,7 @@ STEM_TIP_X = X_RO - 2.0 + STEM_ROOT_L + STEM_L   # x of the stem tip (X_RO + 13.
 
 # ---- wrench / clip / snaps / label ----
 WRENCH_R, WRENCH_ARM_T, WRENCH_THICK = 7.3, 2.9, 3.5   # 8 mm open-end wrench: head r 7.3, arm 2.9, thickness 3.5 (ASSUME [?])
-CLIP_H = 8.0              # cable clip width along the cables
-CLIP_WALL = 1.6           # cable clip wall (4 perimeters)
-CLIP_ARM = 8.0            # clip arm length: strain 0.56 % vs 1.0 % (frequent, in the layer plane)
-CLIP_SLOT_LESS = 0.3      # slot width = cable dia - 0.3 (interference 0.15 per arm)
-CLIP_BORE_PLUS = 0.2      # clip bore = cable dia + 0.2
+# cable clip DP-M-104-B: all clip constants live in the shared master generator cable_clip.py (imported as cclip)
 TONGUES = tuple((s, cx, 7.0) for s in (+1, -1) for cx in (147.5, 158.0, 168.5))   # curved shell tongues (side, centre x, width): 3 per side; the first starts at x 144 where the sloped underside is below the skirt edge z -7.0
 SLIT_W = 0.8              # slit between tongues (rule: >= 0.8)
 SLIT_Y0 = HW - RC_TOP     # 9.35: the slits start where the top arc starts (the plate stays whole); the tongue = skirt + quarter arc, root at the plate
@@ -557,37 +555,12 @@ def build_coupon_stem():
 
 
 def clip_profile(flexed=False):
-    """2D profile (x, y) of the cable clip: two C-rings side by side (RF cable ring with its slot towards +y, 4-wire ring with its slot towards -y); each ring has two straight arms CLIP_ARM long
-    (snap tongues, thickness CLIP_WALL, bending in the layer plane); slot = cable dia - CLIP_SLOT_LESS (flexed variant for the sweep: cable dia + 0.05); 45 degree lead-in at every mouth."""
-    t = CLIP_WALL
-    units = []
-    cx = 0.0
-    for d, up in ((RF_D, +1), (CABLE_D, -1)):
-        rb = d / 2.0 + CLIP_BORE_PLUS / 2.0
-        if units:
-            cx = units[-1][0] + units[-1][1] + t + rb
-        units.append((cx, rb, d, up))
-    body, cuts = [], []
-    for cx, rb, d, up in units:
-        ro = rb + t
-        slot = d + 0.05 if flexed else d - CLIP_SLOT_LESS
-        hw = slot / 2.0 + t
-        y_end = up * (ro + CLIP_ARM)
-        body.append(Point(cx, 0).buffer(ro, 64).union(sbox(cx - hw, min(0.0, y_end), cx + hw, max(0.0, y_end))))
-        cut = Point(cx, 0).buffer(rb, 64).union(sbox(cx - slot / 2.0, min(0.0, y_end + up), cx + slot / 2.0, max(0.0, y_end + up)))
-        for sx in (-1, 1):                                      # 45 degree lead-in chamfer at the mouth (1.0 x 1.0)
-            cut = cut.union(Polygon([(cx + sx * slot / 2.0, y_end - up * 1.0), (cx + sx * (slot / 2.0 + 1.0), y_end + up * 0.01), (cx + sx * slot / 2.0, y_end + up * 0.01)]))
-        cuts.append(cut)
-    prof = unary_union(body)
-    for c in cuts:
-        prof = prof.difference(c)
-    return prof, units
+    """Cable clip DP-M-104-B: profile and units from the SHARED master generator cable_clip.py (Autoprobe\\autoprobe\\cad\\cable_clip); (shapely geometry, [(cx, rb, d, s, m_long)])."""
+    return cclip.clip_profile(flexed)
 
 
 def build_clip(flexed=False):
-    prof, _ = clip_profile(flexed)
-    return mc.extrude(prof, 0.0, CLIP_H)
-
+    return mc.extrude(clip_profile(flexed)[0], 0.0, cclip.CLIP_H)
 
 # ======================================================================================================================
 # checks

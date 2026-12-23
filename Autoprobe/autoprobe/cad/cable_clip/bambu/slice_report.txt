@@ -1,0 +1,2 @@
+slice of all plates: rc=0 Success.
+plate 1 (Cable clips DP-M-104-B x 20 (AutoProbe interface cables)): time=36m 46s; total estimated time: 42m 7s filament=9.90 g layers=40 support-blocks=0 floating-shell=0 overhang-wall=0 bridge=0

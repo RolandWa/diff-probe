@@ -6,8 +6,8 @@ tray           watertight=True solids=1 size=[62.4, 28.7, 15.6] volume=6101mm3
 cap            watertight=True solids=1 size=[49.4, 28.7, 11.6] volume=3161mm3
 coupon_slot    watertight=True solids=1 size=[24.0, 16.0, 2.0] volume=619mm3
 coupon_stem    watertight=True solids=1 size=[13.0, 52.0, 9.0] volume=3207mm3
-clip           watertight=True solids=1 size=[11.8, 22.7, 8.0] volume=728mm3
-overall housing: X 128.35..177.75 (49.4 long), Y -14.35..14.35 (28.70 wide), Z -11.00..4.55 (15.55 mm total height); with the stem x to 187.75 (59.4 long)
+clip           watertight=True solids=1 size=[11.8, 14.8, 8.0] volume=417mm3
+overall housing: X 128.35..177.75 (49.4 long), Y -14.35..14.35 (28.70 wide), Z -11.00..4.55 (15.55 mm total height); with the stem x to 190.75 (62.4 long)
 snap_tray      watertight=True solids=1 size=[11.7, 7.3, 12.0] volume=446mm3
 snap_cap       watertight=True solids=1 size=[11.7, 7.4, 11.6] volume=261mm3
 --- 1. dimensional audit ---
@@ -18,7 +18,7 @@ snap_cap       watertight=True solids=1 size=[11.7, 7.4, 11.6] volume=261mm3
   REAR: SMA mesh flange front face x 175.50 (model bounds x 169.13..183.21); rear wall inner face x 175.75 (gap 0.25), rear face x 177.75 (wall 2.0), plug nut front face x 178.20 -> clearance rear face to nut 0.45 mm
   REAR: plug hex part x 178.2..190.2 (corners r 4.62), sleeve dia 5.6 to x 215.6; thread end x 183.2; stem axis y -9.0 z -8.17, free length 10.0 mm; stop blocks x 174.0..175.76 (PCB edge 173.85: gap 0.15)
   REAR slot: wide part 5.85 (neck dia 5.36), narrow part 4.40 below z -4.70 (LiYY dia 3.9 at z -6.90, top -4.95; nut corner bottom -4.62), cap tab half width 4.6
-  total: 49.40 long x 28.70 wide x 15.55 high (label face z 4.55, back face z -11.00); with the stem 59.40 long; section corner radii top 5.0 / back 4.0, plan R 4.0
+  total: 49.40 long x 28.70 wide x 15.55 high (label face z 4.55, back face z -11.00); with the stem 62.40 long; section corner radii top 5.0 / back 4.0, plan R 4.0
 --- 1b. tilted underside: DUT plane, floor, flat face, heights above the DUT (wedge angle 18.45 deg, slope 0.3337, vertical floor 1.69) ---
   binding B-side parts (required slope, part, x0, bottom z): 0.334 C5 x 132.13 z -2.20; 0.322 C21 x 132.08 z -2.10; 0.293 D3 LED lens x 135.90 z -3.00; 0.259 C6 x 134.29 z -2.20; 0.253 C20 x 134.11 z -2.10
   tray lowest vertex -0.000 mm from the DUT plane (must be >= -0.01)
@@ -57,8 +57,8 @@ PASS  A4 8 mm open-end wrench (head r 7.3, arms 2.9, jaw opens downwards, handle
 PASS  A5 service: cap lifted (+z) off the tray with everything connected  [31 positions, max overlap 0.00 mm3]  - same path as A2 reversed
 PASS  A1b PCB assembly (J4 jack + the lead's SMA plug already screwed on, J3 plug mated, cores, LiYY jacket) lowered (-z) into the open tray: neck and jacket drop through the top-open rear slot  [61 positions, max overlap 0.00 mm3]  - jacket held straight (flexible in reality); the nose passes the open front notch
 PASS  C1 snap coupon: cap slab (flexed) lowered onto the tray slab  [31 positions, max overlap 0.00 mm3]
-PASS  C2 cable dia 2.7 pushed through the slot of the flexed clip  [40 positions, max overlap 0.00 mm3]  - arms flexed to cable dia + 0.05 (rigid sweep); relaxed clip: seated overlap tested below
-PASS  C3 cable dia 3.9 pushed through the slot of the flexed clip  [41 positions, max overlap 0.00 mm3]  - arms flexed to cable dia + 0.05 (rigid sweep); relaxed clip: seated overlap tested below
+PASS  C2 cable dia 2.7 pushed through the slot of the flexed clip  [25 positions, max overlap 0.00 mm3]  - long arm flexed (lip moved out), stub rigid (rigid sweep); relaxed clip: seated overlap tested in cable_clip.py
+PASS  C3 cable dia 3.9 pushed through the slot of the flexed clip  [26 positions, max overlap 0.00 mm3]  - long arm flexed (lip moved out), stub rigid (rigid sweep); relaxed clip: seated overlap tested in cable_clip.py
   negative control (a) (cap with relaxed hooks): step A2 FAILS as it must (hooks must be flexed)
   negative control (b) (SMA jack scaled x 1.25, neck 6.7 mm in a 5.85 mm slot): step A1 FAILS as it must
 --- 3b. J3 plug vs J4 flange during mating ---
@@ -104,8 +104,8 @@ PASS DP-M-108-D_snap_coupon_cap pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.
   print/DP-M-109-D_stem_fit_coupon.stl  size [13.0, 52.0, 9.0]  [pegs lying along the bed, 7.8 / 7.9 / 8.0 / 8.1, lower arc flat]
   DP-M-109-D_stem_fit_coupon: print height 9.0 mm, footprint 13.0 x 52.0 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
 PASS DP-M-109-D_stem_fit_coupon pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
-  print/DP-M-104-A_cable_clip.stl  size [11.8, 22.7, 8.0]  [standing 8 mm tall on its plan profile: arms bend in the layer plane, no support]
-  DP-M-104-A_cable_clip: print height 8.0 mm, footprint 11.8 x 22.7 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
-PASS DP-M-104-A_cable_clip      pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
-  thin-feature gate (DP-M-101-D_tray, DP-M-102-D_cap, DP-M-104-A_cable_clip, DP-M-106-D_rear_slot_coupon, DP-M-107-D_snap_coupon_tray, DP-M-108-D_snap_coupon_cap, DP-M-109-D_stem_fit_coupon): PASS
+  print/DP-M-104-B_cable_clip.stl  size [11.8, 14.8, 8.0]  [standing 8 mm tall on its plan profile: arms bend in the layer plane, no support (shared part, master cable_clip.py)]
+  DP-M-104-B_cable_clip: print height 8.0 mm, footprint 11.8 x 14.8 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-104-B_cable_clip      pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  thin-feature gate (DP-M-101-D_tray, DP-M-102-D_cap, DP-M-104-B_cable_clip, DP-M-106-D_rear_slot_coupon, DP-M-107-D_snap_coupon_tray, DP-M-108-D_snap_coupon_cap, DP-M-109-D_stem_fit_coupon): PASS
 RESULT: PASS

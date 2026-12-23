@@ -50,6 +50,7 @@ Length along the plane 64.1 mm (s 1.5 .. 65.6). Lowest points above the plane: B
 | 3 | Height 15.55 mm acceptable (but see the new bottom) | Still **15.55 mm** in the housing frame (the flat rear bottom z -11.0 is unchanged); in the DUT frame the highest point is 22.63 mm above the DUT. |
 | 5, 6 | Tie pull test, Engineer crimper, R1 / R2 bodies as they are | Noted; R1 / R2 stay exposed; BOM unchanged except the tape line. |
 | main | **Tilted flat underside** (blue line) | Section above: inclined plane 18.45 deg + flat rear bottom, sloped floor, front block removed, PCB ledges start at x 129.73, nothing below the plane (checked), rear / front unchanged otherwise. New drawings `DP-M-113-D_outline_section` (wedge, DUT plane, red outline) and `DP-M-115-D_probe_on_DUT` (probe on the DUT with the cable directions and heights). |
+| clip (2026-12-23 20:00) | User mark-up of the cable clip (picture `..\Probe_clip_update.png`) | **New part DP-M-104-B**, a SHARED standard part (master `...\Autoprobe\autoprobe\cad\cable_clip\`, reference page `Mechanical_Hardware_Database\reference_designs\CABLE_CLIP_TWO_CABLE_AUTOPROBE.md`): per ring ONE long arm + ONE short stub with a diagonal end face, **14.8 x 11.8 x 8 mm** (A: 22.7 x 11.8), long arm a = 6.0 mm, strain 0.68 % (frequent limit 1.0 %), insertion about 11 N, release about 28 N, interference 0.10 (A: 0.30). 12 mm / 10 mm versions (tip 6.0 / 5.0) FAIL the `frequent` strain (1.15 % / 1.9 %). DP-M-104-A is archived in `D:\Ansys_proj\_ARCHIVE\2026-12-23_diffprobe_clip_104A_superseded\`. **BOM: 20 pieces to PRINT** (3MF plate 3: 20 clips, 36 min 46 s, 9.9 g, 0 support, ONE plate); the assembly sweeps C2 / C3 now use the shared geometry. |
 | side effect | Cap skirt edge now ends on the plane at the front | **Snap tongues moved to x >= 144** (3 per side, **width 7** instead of 9; skirt edge z -7.0 is below the plane only from x 143.6): force about 16 N for six hooks (was 21), root strain unchanged 0.31 % (worst 0.61 %). |
 | print | Tray printed with the inclined face down | Tilted print orientation by the wedge angle: the tape face is on the bed (smooth); the flat rear bottom and the stem rise up to 12 mm: **190 support blocks** (tree), tray 38 min 53 s model / 44 min total, 9.49 g (rev C: 0 support blocks, 28 min 50 s, 8.34 g). |
 | stem direction | Check clearance, DUT direction, recommendation | Stem is parallel to the PCB (rises 18.45 deg above the DUT plane); recommendation and reasoning on `DP-M-114-D_stem_acceptance.pdf` (keep parallel to the PCB: more clearance for the clamp block to the DUT parts, no upright print, no collision with the cable path). The stand's reach at the tilted pose is [?]. |
@@ -60,9 +61,9 @@ Folder `C:\Users\RWache\OneDrive - Rockwell Automation, Inc\Simulation tools\kic
 
 | What | File |
 |---|---|
-| Print-orientation STL | `out\print\DP-M-101-D_tray.stl` (already TILTED: inclined face on the bed), `DP-M-102-D_cap.stl`, `DP-M-104-A_cable_clip.stl` (2, unchanged part), coupons `DP-M-106-D_rear_slot_coupon.stl`, `DP-M-107-D_snap_coupon_tray.stl` (also tilted), `DP-M-108-D_snap_coupon_cap.stl`, `DP-M-109-D_stem_fit_coupon.stl` |
-| Bambu project (2 plates) | `bambu\DiffProbe_v03D_H2D_PETG.3mf` (plate 1: coupons + 2 clips; plate 2: tray + cap), `bambu\slice_report.txt` |
-| **ISO drawing set + print cards (PDF, A3)** | `drawings\DP-M-000-D_assembly.pdf`, `DP-M-101-D_tray.pdf`, `DP-M-102-D_cap.pdf`, `DP-M-110-D_front_end.pdf`, `DP-M-112-D_rear_cable_path.pdf`, **`DP-M-113-D_outline_section.pdf`** (outline, wedge, DUT plane, options), **`DP-M-115-D_probe_on_DUT.pdf`** (new), `DP-M-111-D_stem_joint.pdf`, `DP-M-114-D_stem_acceptance.pdf`, `DP-M-104-A_cable_clip.pdf` (v02 sheet copied), `DP-M-200-D_print_cards.pdf` (+ PNG in `drawings\png\`) |
+| Print-orientation STL | `out\print\DP-M-101-D_tray.stl` (already TILTED: inclined face on the bed), `DP-M-102-D_cap.stl`, `DP-M-104-B_cable_clip.stl` (shared clip, 20 pieces on plate 3), coupons `DP-M-106-D_rear_slot_coupon.stl`, `DP-M-107-D_snap_coupon_tray.stl` (also tilted), `DP-M-108-D_snap_coupon_cap.stl`, `DP-M-109-D_stem_fit_coupon.stl` |
+| Bambu project (3 plates) | `bambu\DiffProbe_v03D_H2D_PETG.3mf` (plate 1: 4 fit coupons; plate 2: tray + cap; **plate 3: 20 cable clips DP-M-104-B**), `bambu\slice_report.txt` |
+| **ISO drawing set + print cards (PDF, A3)** | `drawings\DP-M-000-D_assembly.pdf`, `DP-M-101-D_tray.pdf`, `DP-M-102-D_cap.pdf`, `DP-M-110-D_front_end.pdf`, `DP-M-112-D_rear_cable_path.pdf`, **`DP-M-113-D_outline_section.pdf`** (outline, wedge, DUT plane, options), **`DP-M-115-D_probe_on_DUT.pdf`** (new), `DP-M-111-D_stem_joint.pdf`, `DP-M-114-D_stem_acceptance.pdf`, `DP-M-104-B_cable_clip.pdf` + `DP-M-104-B_print_card.pdf` (copied from the shared master: before / after, interpretation of the red marks, forces), `DP-M-200-D_print_cards.pdf` (+ PNG in `drawings\png\`) |
 | BOM / purchase | `BOM.csv`, `BOM_PURCHASE.csv` |
 | Checks | `out\checks.txt`, `out\checks.json`, `out\calcs.txt`, `out\slice_parts.txt`, `out\wedge_v03d.json`, `out\front_geometry.json`, `out\led_beam.json`, `out\led_rays.json`, `out\outline_v03.json`, `out\pcb_extract.json` (copy of v01) |
 | Reference data (mount) | `reference\DIAL_INDICATOR_MOUNT_STANDARDS.md`, `reference\STAND_REFERENCE.md`, manufacturer PDFs |
@@ -74,7 +75,7 @@ KB copy: `D:\Ansys_proj\KnowledgeBase_sim_tools\scripts\library\geometry\diffpro
 
 ## Result in one paragraph
 
-Two printed halves and an optional clip; one cable tie; no screws, no inserts, no bush, no metal stem. **Tray** (inclined flat underside, rounded lower body, inset side walls with 6 hook grooves, front wing blocks + PCB slit, open front under the board, sloped floor, +x stop blocks that merge with the 2.0 mm rear wall, ONE top-open rear slot, pads + tie pocket, printed stem dia 8 x 10) and **cap** (rounded shell with the sticker recess, 6 curved snap tongues, front wall behind the resistors, rear tab over the neck slot, 4 pillars). The J1 nose and the R1 / R2 pads stick out of the front; the probe lies on the DUT on its inclined underside (taped), nose down at 18.45 deg, the SMA jack with the lead's plug and the LiYY point up at that angle.
+Two printed halves and an optional shared clip DP-M-104-B (20 printed on a batch plate); one cable tie; no screws, no inserts, no bush, no metal stem. **Tray** (inclined flat underside, rounded lower body, inset side walls with 6 hook grooves, front wing blocks + PCB slit, open front under the board, sloped floor, +x stop blocks that merge with the 2.0 mm rear wall, ONE top-open rear slot, pads + tie pocket, printed stem dia 8 x 10) and **cap** (rounded shell with the sticker recess, 6 curved snap tongues, front wall behind the resistors, rear tab over the neck slot, 4 pillars). The J1 nose and the R1 / R2 pads stick out of the front; the probe lies on the DUT on its inclined underside (taped), nose down at 18.45 deg, the SMA jack with the lead's plug and the LiYY point up at that angle.
 
 ## Rear slot, strain relief, assembly order (unchanged from rev C; swept again)
 
@@ -96,16 +97,17 @@ Two printed halves and an optional clip; one cable tie; no screws, no inserts, n
 |---|---|---|---|
 | Tray DP-M-101-D (TILTED, inclined face on the bed) | 38 min 53 s / 44 min 14 s | 9.49 g | **190** (under the flat rear bottom and the stem; 59 overhang-wall, 17 floating-shell notes [?]) |
 | Cap DP-M-102-D | 23 min 8 s / 28 min 29 s | 3.83 g | 1 (label recess first layer) |
-| Cable clip DP-M-104-A (unchanged) | 8 min 47 s / 14 min 8 s | 0.88 g | 0 |
+| Cable clip DP-M-104-B (shared, new) | 8 min 32 s / 13 min 53 s | 0.52 g | 0 |
 | Rear slot coupon / snap tray slab (tilted) / snap cap slab / stem coupon | 3 min 51 s / 9 min 4 s / 6 min 15 s / 12 min 29 s | 0.74 / 0.55 / 0.32 / 3.28 g | 0 each |
-| **3MF plate 1** (4 coupons + 2 clips) | 23 min 5 s / 28 min 26 s | 6.50 g | 0 |
+| **3MF plate 1** (4 fit coupons) | 19 min 6 s / 24 min 27 s | 4.80 g | 0 |
 | **3MF plate 2** (tray + cap, one row) | 55 min 43 s / 1 h 1 min 4 s | 13.28 g | 199 |
+| **3MF plate 3** (**20 cable clips DP-M-104-B**, 2 rows of 10, all 20 on one plate; also fits 256 x 256 mm) | 36 min 46 s / 42 min 7 s | 9.90 g | 0 |
 
 (rev C: plate 1 25 min / 7.55 g, plate 2 45 min / 12.21 g with 1 support block; v02 plate 2 1 h 21 min / 27.7 g.)
 
 ## Purchase list
 
-Unchanged: Molex CLIK-Mate housing **502439-0400** and terminals **502438-0100** (MPNs verified in v02), user-owned Engineer crimper (Molex tool not bought), one mini cable tie (band <= 1.8 x 0.5 [?], no SKU invented), stem hardware none. New own line: double-sided tape / UHU Patafix-style mass / paper tape to fix the probe on the DUT (user supplies). See `BOM.csv`, `BOM_PURCHASE.csv`.
+Unchanged except the clip (20 clips are PRINTED, not bought): Molex CLIK-Mate housing **502439-0400** and terminals **502438-0100** (MPNs verified in v02), user-owned Engineer crimper (Molex tool not bought), one mini cable tie (band <= 1.8 x 0.5 [?], no SKU invented), stem hardware none. New own line: double-sided tape / UHU Patafix-style mass / paper tape to fix the probe on the DUT (user supplies). See `BOM.csv`, `BOM_PURCHASE.csv`.
 
 ## Not verified [?]
 
@@ -115,7 +117,8 @@ Unchanged: Molex CLIK-Mate housing **502439-0400** and terminals **502438-0100**
 4. Tie slip on the jacket; tie band size; the cable from the J3 plug rear (z -5.1) to the jacket start (z -6.9).
 5. SMA plug dimensions (hex 12, nut front face x 178.2), wrench 8 mm (head r 7.3); the nut / wrench access with the tilted probe: the clearances (14 mm above the DUT) are model values.
 6. Stem: stand reach at the tilted pose, clamp bore tolerance (fit coupon); probe weight 30 g / centre of mass x 150 assumed.
-7. J3 plug vs J4 flange collision (board level); LED half-angle 60 deg; slicer notes (floating shell, overhang wall) not examined; drawings generated, not reviewed by the user.
+7. **Cable clip DP-M-104-B**: cable retention with the reduced interference 0.10 (A: 0.30), PETG fit of the bores 2.9 / 4.1, first-layer quality of the diagonal faces; the red-mark interpretation (arms flush with the ring on the stub side, about 12 mm) was not reached: 14.8 mm is the shortest length that meets the `frequent` strain.
+8. J3 plug vs J4 flange collision (board level); LED half-angle 60 deg; slicer notes (floating shell, overhang wall) not examined; drawings generated, not reviewed by the user.
 
 ## Open questions for the user
 
@@ -123,6 +126,7 @@ Unchanged: Molex CLIK-Mate housing **502439-0400** and terminals **502438-0100**
 2. J1 pads are on the TOP face: with the probe lying B.Cu-down the pad face is 2.25 mm above the DUT. Is that close enough, or must the pad side face the DUT (a different, flipped housing)?
 3. 190 support blocks under the rear of the tray (tilted print): accept, or print the tray in the housing orientation (0 support under the rear, support under the incline instead) and sand / tape the inclined face?
 4. Stem parallel to the PCB (rises 18.45 deg above the DUT): OK for your stand, or perpendicular / parallel to the DUT?
+5a. Clip DP-M-104-B: is 14.8 mm acceptable (the shortest that meets the `frequent` class; 12 mm would need the `once` class, strain up to 2 %), and is the lower retention (interference 0.10) acceptable until the first batch is tried?
 5. Window 5.85 x 2.27 mm in the rear slot: acceptable or close it? Tie pull test (50 N) and the Engineer crimper at the prototype.
 
 ## Deviations from the requirements

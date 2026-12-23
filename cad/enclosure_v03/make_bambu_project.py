@@ -3,7 +3,8 @@
 PURPOSE
     Puts the print-orientation STL files of out\\print\\ on two plates of one project, with the user's own H2D / PETG / support settings, then slices the
     project headless with Bambu Studio to prove it opens, slices (return code 0) and to report time, filament and support blocks per plate.
-    Plate 1 "Fit coupons and cable clips (print first)": rear slot coupon DP-M-106-D, snap coupon (tray slab + cap slab), stem fit coupon DP-M-109-D, 2 optional cable clips DP-M-104-A (unchanged v01 / v02 part).
+    Plate 1 "Fit coupons (print first)": rear slot coupon DP-M-106-D, snap coupon (tray slab + cap slab), stem fit coupon DP-M-109-D.
+    Plate 3 "Cable clips x20": 20 pieces of the shared AutoProbe-interface cable clip DP-M-104-B (master: ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\), flat on their plan profile, no support (all 20 fit one plate, 2 rows of 10).
     Plate 2 "Enclosure": tray DP-M-101-D with the printed stem (INCLINED underside on the bed, tilted by the wedge angle; supports under the flat rear bottom and the stem) and cap DP-M-102-D (label face down), one row (tray 63.5 + cap 49.4 mm).
 
 USAGE
@@ -46,13 +47,17 @@ BAMBU_STUDIO_EXE = r"C:\Program Files\Bambu Studio\bambu-studio.exe"     # insta
 TEMPLATE_3MF = (r"C:\Users\RWache\OneDrive - Rockwell Automation, Inc\3d_print\3D-temp\Parkside\01_Cable_Winder\Bambu_Project\Parkside_Winder_H2D_PETG.3mf")
 BED = (350.0, 320.0)           # mm, H2D printable area assumed [?]
 STRIDE_X = BED[0] * 1.2        # mm, plate-to-plate spacing in X used by Bambu Studio (same as the winder generator)
+STRIDE_Y = BED[1] * 1.2        # mm, plate-to-plate spacing in Y between plate rows (same 1.2 factor) [?]
 GAP = 8.0                      # mm between parts on a plate
 ROW_WIDTH = 200.0              # mm usable row width before wrapping (tray 63.5 + cap 49.4 + gap fit one row; the plate also fits a 256 x 256 mm bed [?])
 
 PLATES = {
-    1: ("Fit coupons and cable clips (print first)", [("DP-M-106-D_rear_slot_coupon", 1), ("DP-M-107-D_snap_coupon_tray", 1), ("DP-M-108-D_snap_coupon_cap", 1), ("DP-M-109-D_stem_fit_coupon", 1), ("DP-M-104-A_cable_clip", 2)]),
+    1: ("Fit coupons (print first)", [("DP-M-106-D_rear_slot_coupon", 1), ("DP-M-107-D_snap_coupon_tray", 1), ("DP-M-108-D_snap_coupon_cap", 1), ("DP-M-109-D_stem_fit_coupon", 1)]),
     2: ("Enclosure tray (with the stem) and cap", [("DP-M-101-D_tray", 1), ("DP-M-102-D_cap", 1)]),
+    3: ("Cable clips x20 (DP-M-104-B, shared AutoProbe-interface clip)", [("DP-M-104-B_cable_clip", 20)]),
 }
+
+PLATE_COLS = 2                 # plates per row in Studio's grid = ceil(sqrt(number of plates)) (3 plates -> 2 columns, plate 3 starts the second row) [?]
 
 NS = ('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
       'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"')
@@ -106,7 +111,8 @@ def build():
                 items.append((stem if n == 1 else "%s_%d" % (stem, k + 1), mesh))
         for name, mesh, x, y in layout(items):
             idx = len(objs) + 1
-            objs.append((idx, 100 + idx, name, mesh, plate, 175.0 + (plate - 1) * STRIDE_X + x, 160.0 + y))
+            col, row = (plate - 1) % PLATE_COLS, (plate - 1) // PLATE_COLS      # Bambu Studio lays the plates out in a grid of ceil(sqrt(n)) columns
+            objs.append((idx, 100 + idx, name, mesh, plate, 175.0 + col * STRIDE_X + x, 160.0 - row * STRIDE_Y + y))
     files, settings, build_items, plate_insts, resources = {}, [], [], {}, []
     for idx, outer, name, mesh, plate, x, y in objs:
         files["3D/Objects/object_%d.model" % idx] = mesh_xml(mesh, idx)
@@ -157,7 +163,7 @@ def build():
             z.writestr(n, d)
     print("wrote", OUT_3MF, "(%d objects on %d plates)" % (len(objs), len(PLATES)))
     for o in objs:
-        print("  plate %d  %-34s at (%.1f, %.1f)  size %s" % (o[4], o[2], o[5] - (o[4] - 1) * STRIDE_X, o[6], [round(e, 1) for e in o[3].extents]))
+        print("  plate %d  %-34s at (%.1f, %.1f)  size %s" % (o[4], o[2], o[5] - ((o[4] - 1) % PLATE_COLS) * STRIDE_X, o[6], [round(e, 1) for e in o[3].extents]))
     return objs
 
 

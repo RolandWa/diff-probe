@@ -1,7 +1,7 @@
 DP-M-101-D_tray              rc=0 Success.  time=38m 53s; total estimated time: 44m 14s  filament=9.49 g  layers=113  SUPPORT blocks=190  overhang-wall=59  bridge=1  floating-shell=17  bbox=[63.5, 28.7, 22.6]
 DP-M-102-D_cap               rc=0 Success.  time=23m 8s; total estimated time: 28m 29s  filament=3.83 g  layers=58  SUPPORT blocks=1  overhang-wall=28  bridge=1  floating-shell=0  bbox=[49.4, 28.7, 11.6]
+DP-M-104-B_cable_clip        rc=0 Success.  time=8m 32s; total estimated time: 13m 53s  filament=0.52 g  layers=40  SUPPORT blocks=0  overhang-wall=0  bridge=0  floating-shell=0  bbox=[11.8, 14.8, 8.0]
 DP-M-106-D_rear_slot_coupon  rc=0 Success.  time=3m 51s; total estimated time: 9m 12s  filament=0.74 g  layers=10  SUPPORT blocks=0  overhang-wall=0  bridge=2  floating-shell=2  bbox=[24.0, 16.0, 2.0]
 DP-M-107-D_snap_coupon_tray  rc=0 Success.  time=9m 4s; total estimated time: 14m 25s  filament=0.55 g  layers=57  SUPPORT blocks=0  overhang-wall=0  bridge=0  floating-shell=0  bbox=[14.9, 7.3, 11.5]
 DP-M-108-D_snap_coupon_cap   rc=0 Success.  time=6m 15s; total estimated time: 11m 36s  filament=0.32 g  layers=58  SUPPORT blocks=0  overhang-wall=6  bridge=0  floating-shell=0  bbox=[11.7, 7.4, 11.6]
 DP-M-109-D_stem_fit_coupon   rc=0 Success.  time=12m 29s; total estimated time: 17m 50s  filament=3.28 g  layers=45  SUPPORT blocks=0  overhang-wall=0  bridge=0  floating-shell=56  bbox=[13.0, 52.0, 9.0]
-DP-M-104-A_cable_clip        rc=0 Success.  time=8m 47s; total estimated time: 14m 8s  filament=0.88 g  layers=40  SUPPORT blocks=0  overhang-wall=0  bridge=0  floating-shell=0  bbox=[11.8, 22.7, 8.0]

@@ -6,7 +6,7 @@ PURPOSE
     Here: (1) the six curved shell tongues of the cap (tongue = vertical skirt strip + quarter arc up to the plate; stiffness by the energy integral J = int dz^2 ds along the centre line, equivalent
     straight length a_eff = (3 J)^(1/3), snapfit_sim.py for the forces, class `once`, printed standing up so it bends ACROSS the layers); (2) the rear slot: LiYY pull 50 N through the tie anchor, bearing
     on the pad face, bending of the wall pads; (3) the PRINTED PLASTIC stem dia 8 lying behind the rear wall (bending along the layers, interlayer shear, load path into the rear wall + stop blocks);
-    (4) PCB retention: the wing stops in front of the board shoulders (pull-out) and the +x stop blocks (insertion force); (5) the cable clip (unchanged v01/v02 part).
+    (4) PCB retention: the wing stops in front of the board shoulders (pull-out) and the +x stop blocks (insertion force); (5) the cable clip DP-M-104-B (shared master calculation, cable_clip.py).
     All PETG numbers are assumptions [?] until the coupons are printed (allowable 15 MPa across the layers, strain 2 % once, E 1400 MPa, mu 0.35: snapfit_sim.MATERIALS).
 
 USAGE
@@ -189,15 +189,7 @@ def main():
     ok &= SIG_Z / sig_s2 >= 1.5
     say("  holding down / sideways: 4 cap pillars dia %.1f press the board on the two ledges (1.6 mm wide, both sides); the slit (0.15 above and below the board) and the side gaps (0.30) limit play; no screw, no glue." % B.PILLAR_D)
 
-    say("=== 5. cable clip DP-M-104-A (unchanged part; RF lead dia %.1f, LiYY dia %.1f): two C-rings, arms %.1f mm, wall %.1f, width %.1f ===" % (B.RF_D, B.CABLE_D, B.CLIP_ARM, B.CLIP_WALL, B.CLIP_H))
-    y_def = B.CLIP_SLOT_LESS / 2.0
-    for usage in ("frequent", "once"):
-        s = sf.Snap("cable clip arm (%s)" % usage, h=B.CLIP_WALL, b=B.CLIP_H, a=B.CLIP_ARM, y=y_def, lead_in_deg=45.0, return_deg=60.0, usage=usage, layers_ok=True)
-        r = sf.evaluate(s, "PETG")
-        say("  %-9s: strain %.2f %% (limit %.2f %%, ratio %.2f), force per arm %.2f N, insertion %s, release %s, verdict %s" % (usage, r["strain"] * 100, r["limit"] * 100, r["ratio"], r["P"], sf.fmt_force(r["W_in"]), sf.fmt_force(r["W_out"]), r["verdict"]))
-        if usage == "frequent":
-            ok &= r["verdict"] in ("OK", "CAUTION") and r["ratio"] <= 1.0
-
+    ok &= B.cclip.calcs(say)          # section 5: cable clip DP-M-104-B, the SHARED master calculation (cable_clip.py)
     say("=== 5b. tilted underside (v03-D): probe lying on the DUT, angle %.2f deg ===" % B.THETA_DEG)
     w_n = MASS_G * 1e-3 * 9.81
     say("  gravity component along the incline (nose-down side): %.3f N for %.0f g (taped probe: negligible; the wings are the -x stop, 0.10 gap) [?]" % (w_n * math.sin(B.THETA), MASS_G))
@@ -217,7 +209,7 @@ def main():
             ("rear stop blocks 3.75 x 8.8", "thin check on the tray", "section 4 (insertion force)"),
             ("printed stem dia 8, root cone, wall + stop block 3.75", "thin check on the tray", "section 3 (root, shear, wall bending)"),
             ("floor under the tie pocket 1.5", "thin check on the tray", "section 2 (no load)"),
-            ("cable clip arms 1.6 x 8", "thin check on the clip", "section 5 (strain)")]
+            ("cable clip DP-M-104-B long arm 1.6 x 8 (shared)", "thin check on the clip", "section 5 (strain, shared master calc)")]
     for r in rows:
         say("  - %-62s geometric: %-36s load: %s" % r)
     say("RESULT: " + ("PASS" if ok else "FAIL"))

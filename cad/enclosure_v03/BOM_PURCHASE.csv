@@ -11,3 +11,4 @@ L2,AutoProbe BOM,LIYY4X0.14,HELU LiYY 4x0.14 mm2 (dia 3.9),0,0,2.20 PLN/m (AutoP
 L3,AutoProbe BOM,BR-DK22214,Brother DK-22214 label tape,0,0,35.96 PLN,18 pcs (2026-12-18),SHARED,
 O1,own,,White PETG filament for the H2D,,,,,OWN,Assign white PETG in Studio (the template's PETG is slot 2 in the Parkside project)
 O2,own,,8 mm open-end wrench,,,,,OWN [?],For the SMA plug nut (sweep A4 assumes head r 7.3 arms 2.9 3.5 thick)
+7b,none,DP-M-104-B cable clip x20,Printed in-house (white PETG): 20 cable clips DP-M-104-B for the AutoProbe-interface cables (master part in Autoprobe\autoprobe\cad\cable_clip),20,0,n/a,n/a,PRINT (no purchase),3MF plate 3 of bambu\DiffProbe_v03D_H2D_PETG.3mf
