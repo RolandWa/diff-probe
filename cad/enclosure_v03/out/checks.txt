@@ -1,0 +1,111 @@
+LED D3 from the PCB: KiCad position (137.414, 98.044), rotation -90 deg, B side; my frame x 137.414 y -0.044 z -2.30; beam axis -x, half angle 60 deg
+FRONT: R1 pads x 128.506..130.066 (KiCad Y 96.380..97.020), R2 pads x 128.506..130.066 (KiCad Y 98.994..99.634), J1 pads x 126.200..127.200 (KiCad Y 95.230..100.770); shoulder x 129.85
+FRONT faces: wings x 128.35 (R pad front edge 128.506), centre face x 130.37 (clearance 0.30 to the R pad rear edge 130.066), cavity front x 131.70; exposed PCB area 30.8 mm2, nose exposed 3.67 mm (wings) / 5.69 mm (centre)
+hold-down pillar spots (x, y): [(141.0, 7.5), (141.0, -7.5), (162.25, 7.5), (164.0, -7.5)]
+tray           watertight=True solids=1 size=[62.4, 28.7, 15.6] volume=6101mm3
+cap            watertight=True solids=1 size=[49.4, 28.7, 11.6] volume=3161mm3
+coupon_slot    watertight=True solids=1 size=[24.0, 16.0, 2.0] volume=619mm3
+coupon_stem    watertight=True solids=1 size=[13.0, 52.0, 9.0] volume=3207mm3
+clip           watertight=True solids=1 size=[11.8, 22.7, 8.0] volume=728mm3
+overall housing: X 128.35..177.75 (49.4 long), Y -14.35..14.35 (28.70 wide), Z -11.00..4.55 (15.55 mm total height); with the stem x to 187.75 (59.4 long)
+snap_tray      watertight=True solids=1 size=[11.7, 7.3, 12.0] volume=446mm3
+snap_cap       watertight=True solids=1 size=[11.7, 7.4, 11.6] volume=261mm3
+--- 1. dimensional audit ---
+  PCB x 124.68..173.85, y -10.25..10.25
+  FRONT: wing front x 128.35 (R pad front edge 128.506: +-0.16), centre face x 130.37 (R pad rear edge 130.066: clearance 0.30), tray wing back x 129.75 (board shoulder x 129.85: gap 0.10), cavity front x 131.70 (U1/U2 pads x 131.80: gap 0.10)
+  FRONT: J1 pads x 126.20..127.20 are 1.15 mm in front of the wings; exposed nose length 3.67 mm (wings) / 5.69 mm (centre); exposed PCB area 30.8 mm2; nose tip 124.68
+  cavity x 131.70..175.75, y +-10.55 (PCB side gap 0.30), ceiling z 2.95 (SMA neck top 2.68, flange top 2.78, tallest top part 2.15), floor top z -9.00 (J3 header bottom -8.40, LiYY bottom -8.85)
+  REAR: SMA mesh flange front face x 175.50 (model bounds x 169.13..183.21); rear wall inner face x 175.75 (gap 0.25), rear face x 177.75 (wall 2.0), plug nut front face x 178.20 -> clearance rear face to nut 0.45 mm
+  REAR: plug hex part x 178.2..190.2 (corners r 4.62), sleeve dia 5.6 to x 215.6; thread end x 183.2; stem axis y -9.0 z -8.17, free length 10.0 mm; stop blocks x 174.0..175.76 (PCB edge 173.85: gap 0.15)
+  REAR slot: wide part 5.85 (neck dia 5.36), narrow part 4.40 below z -4.70 (LiYY dia 3.9 at z -6.90, top -4.95; nut corner bottom -4.62), cap tab half width 4.6
+  total: 49.40 long x 28.70 wide x 15.55 high (label face z 4.55, back face z -11.00); with the stem 59.40 long; section corner radii top 5.0 / back 4.0, plan R 4.0
+--- 1b. tilted underside: DUT plane, floor, flat face, heights above the DUT (wedge angle 18.45 deg, slope 0.3337, vertical floor 1.69) ---
+  binding B-side parts (required slope, part, x0, bottom z): 0.334 C5 x 132.13 z -2.20; 0.322 C21 x 132.08 z -2.10; 0.293 D3 LED lens x 135.90 z -3.00; 0.259 C6 x 134.29 z -2.20; 0.253 C20 x 134.11 z -2.10
+  tray lowest vertex -0.000 mm from the DUT plane (must be >= -0.01)
+  cap  lowest vertex -0.000 mm from the DUT plane (must be >= -0.01)
+  ref_pcb       lowest point -0.000 mm above the DUT plane (perpendicular)
+  ref_comp_bot  lowest point 1.790 mm above the DUT plane (perpendicular)
+  ref_led       lowest point 2.445 mm above the DUT plane (perpendicular)
+  ref_j3        lowest point 4.793 mm above the DUT plane (perpendicular)
+  ref_plug      lowest point 6.993 mm above the DUT plane (perpendicular)
+  wires         lowest point 9.106 mm above the DUT plane (perpendicular)
+  jacket        lowest point 8.355 mm above the DUT plane (perpendicular)
+  ref_tie       lowest point 7.817 mm above the DUT plane (perpendicular)
+  floor thickness (vertical ray casting at 3 widths, x 132.2 .. 171, perpendicular to the plane): minimum 1.60 mm at x 132.2 (rule >= 1.6)
+  flat underside (DUT plane contact face of the tray): area 623 mm2, x 128.35 .. 152.85 (length along the incline 25.8 mm); the cap skirt edges add the strips beside it
+  DUT frame: nose tip bottom edge                             s    0.00 along the plane, h   0.00 above it
+  DUT frame: J1 pad face (top of the pads, x 126.7)           s    1.38 along the plane, h   2.25 above it
+  DUT frame: housing front bottom (wing, x 128.35)            s    3.87 along the plane, h  -0.00 above it
+  DUT frame: housing top, front (x 128.35)                    s    1.53 along the plane, h   7.00 above it
+  DUT frame: housing top, rear (x 177.75)                     s   48.39 along the plane, h  22.63 above it
+  DUT frame: housing rear bottom (flat, z -11.0)              s   53.32 along the plane, h   7.88 above it
+  DUT frame: SMA axis at the rear face                        s   49.83 along the plane, h  18.32 above it
+  DUT frame: LiYY axis at the rear face                       s   52.02 along the plane, h  11.77 above it
+  DUT frame: stem axis at the root                            s   52.42 along the plane, h  10.57 above it
+  DUT frame: stem axis at the tip (x 190.8)                   s   64.75 along the plane, h  14.68 above it
+  DUT frame: housing (tray + cap incl. the stem) highest point 22.63 mm above the DUT plane, length along the plane 64.1 mm (s 1.5 .. 65.6)
+  DUT frame: lead SMA plug + sleeve       lowest point 14.08 mm above the DUT plane (cable / plug direction rises at 18.5 deg)
+  DUT frame: LiYY jacket (to x 217.75)    lowest point 8.35 mm above the DUT plane (cable / plug direction rises at 18.5 deg)
+--- 2. seated overlaps in the assembly pose (mm3), must be < 0.5 ---
+  all other pairs below 0.05 mm3 (49 pairs checked)
+  snap coupon tray x cap (relaxed hooks in the grooves): 0.00 mm3
+--- 3. assembly sequence (rigid sweeps; d = 0 is the seated pose) ---
+PASS  A1 PCB assembly (J4 jack, J3 plug mated, cores, LiYY jacket) lowered (-z) into the open tray: neck and jacket drop through the top-open rear slot  [61 positions, max overlap 0.00 mm3]  - jacket held straight (flexible in reality); the nose passes the open front notch
+PASS  A2 cap lowered (-z) over the tray with the PCB, plug and cables in place, hooks flexed  [31 positions, max overlap 0.00 mm3]  - hook bumps removed (flexed state); the rear tab drops into the recess above the neck; pillars touch the PCB top at the end
+PASS  A3 lead's SMA plug (hex 12 + sleeve) moved (-x) onto the J4 thread outside the rear wall and screwed on (translation part)  [31 positions, max overlap 0.00 mm3]  - nut front face stops 0.45 mm behind the rear face
+PASS  A4 8 mm open-end wrench (head r 7.3, arms 2.9, jaw opens downwards, handle up) lowered (-z) onto the nut, housing closed  [61 positions, max overlap 0.00 mm3]  - access from above and behind: the whole plug is outside
+PASS  A5 service: cap lifted (+z) off the tray with everything connected  [31 positions, max overlap 0.00 mm3]  - same path as A2 reversed
+PASS  A1b PCB assembly (J4 jack + the lead's SMA plug already screwed on, J3 plug mated, cores, LiYY jacket) lowered (-z) into the open tray: neck and jacket drop through the top-open rear slot  [61 positions, max overlap 0.00 mm3]  - jacket held straight (flexible in reality); the nose passes the open front notch
+PASS  C1 snap coupon: cap slab (flexed) lowered onto the tray slab  [31 positions, max overlap 0.00 mm3]
+PASS  C2 cable dia 2.7 pushed through the slot of the flexed clip  [40 positions, max overlap 0.00 mm3]  - arms flexed to cable dia + 0.05 (rigid sweep); relaxed clip: seated overlap tested below
+PASS  C3 cable dia 3.9 pushed through the slot of the flexed clip  [41 positions, max overlap 0.00 mm3]  - arms flexed to cable dia + 0.05 (rigid sweep); relaxed clip: seated overlap tested below
+  negative control (a) (cap with relaxed hooks): step A2 FAILS as it must (hooks must be flexed)
+  negative control (b) (SMA jack scaled x 1.25, neck 6.7 mm in a 5.85 mm slot): step A1 FAILS as it must
+--- 3b. J3 plug vs J4 flange during mating ---
+  INFO (board level, not gated): J3 plug (9.65 x 12.0 x 6.6, top z -1.80) during the last 6 mm of mating vs the J4 flange (bottom z -3.10): max overlap 10.3 mm3 -> COLLIDES (check the real plug outline / flange on the board) [?]
+--- 4. LED beam through the open front ---
+  LED beam through the open front (notch y -0.03 +- 4.1, between the DUT plane z -2.66 and the nose z -1.60 at x 127.85): 398 / 675 rays reach the front plane (INFO, not gated: the beam leaves towards the DUT surface), centre ray BLOCKED
+  beam angles that leave the housing (from the LED axis; the cone is +-60 deg [DS 120 deg viewing angle]): plan +-26 deg, downwards up to 39 deg, upwards only 5 deg (the PCB covers the rest)
+--- 5. print orientation, overhang screening, thin-feature gate ---
+  print/DP-M-101-D_tray.stl  size [63.5, 28.7, 22.6]  [INCLINED UNDERSIDE (DUT plane, theta 18.45 deg) on the bed: the nose end is at the bed, the rear rises (supports under the flat rear bottom and the stem expected); walls, wings, rear block tilted by theta; hook grooves with 45 degree roofs]
+  DP-M-101-D_tray: print height 22.6 mm, footprint 63.5 x 28.7 mm; overhang patches > 45 deg: 2 (2 above 6 mm2) -> SUPPORT NEEDED
+    [SUPPORT] area  716.1 mm2  overhang 62 deg         z 0.0..12.0  x 145.3..184.4  y -12.9..13.0
+    [check  ] area   14.9 mm2  overhang 49 deg         z 0.0..8.2  x 145.3..170.0  y -13.0..-12.6
+  FAIL DP-M-101-D_tray            thinner than 0.6 mm: 0.5 mm3, about 0.50 mm thick, X 137.0..138.4  Y -14.2..-12.5  Z 0.1..0.5
+  FAIL DP-M-101-D_tray            thinner than 0.6 mm: 0.5 mm3, about 0.50 mm thick, X 137.0..138.4  Y 12.5..14.2  Z 0.1..0.5
+  WARN DP-M-101-D_tray            thinner than 1.2 mm: 0.8 mm3, about 1.00 mm thick, X 137.9..139.6  Y -14.0..-12.5  Z 0.2..0.8
+  WARN DP-M-101-D_tray            thinner than 1.2 mm: 0.8 mm3, about 1.00 mm thick, X 137.9..139.6  Y 12.5..14.0  Z 0.2..0.8
+  WARN DP-M-101-D_tray            thinner than 1.2 mm: 0.5 mm3, about 0.69 mm thick, X 166.2..169.2  Y 13.0..13.4  Z 10.9..20.0
+PASS DP-M-101-D_tray            pitch 0.12 mm: 2 unprintable cluster(s), 0 >= 3.0 mm3; 3 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-102-D_cap.stl  size [49.4, 28.7, 11.6]  [label face down (smooth plate on the bed), top arcs / skirts / tongues / front wall up, hooks at the top end with 45 degree undersides]
+  DP-M-102-D_cap: print height 11.6 mm, footprint 49.4 x 28.7 mm; overhang patches > 45 deg: 15 (11 above 6 mm2) -> SUPPORT NEEDED
+    [check  ] area  401.2 mm2  bridge span 12.6 mm     z 0.2..0.2  x 140.0..172.0  y -6.3..6.3
+    [SUPPORT] area   40.7 mm2  overhang 60 deg         z 0.1..1.5  x 128.4..143.2  y 10.5..12.9
+    [SUPPORT] area   40.7 mm2  overhang 60 deg         z 0.1..1.5  x 128.4..143.2  y -12.9..-10.5
+    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 154.5..161.5  y -12.9..-10.5
+    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 144.0..151.0  y -12.9..-10.5
+    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 165.0..172.0  y -12.9..-10.5
+    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 154.5..161.5  y 10.5..12.9
+    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 165.0..172.0  y 10.5..12.9
+    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 144.0..151.0  y 10.5..12.9
+    [check  ] area    7.7 mm2  overhang 60 deg         z 0.1..1.5  x 172.8..175.6  y -12.9..-10.5
+PASS DP-M-102-D_cap             pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-106-D_rear_slot_coupon.stl  size [24.0, 16.0, 2.0]  [flat; real rear wall slot profile 2.0 thick]
+  DP-M-106-D_rear_slot_coupon: print height 2.0 mm, footprint 24.0 x 16.0 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-106-D_rear_slot_coupon pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-107-D_snap_coupon_tray.stl  size [14.9, 7.3, 11.5]  [slab of the real tray (wall, lower body, groove), inclined underside on the bed]
+  DP-M-107-D_snap_coupon_tray: print height 11.5 mm, footprint 14.9 x 7.3 mm; overhang patches > 45 deg: 1 (0 above 6 mm2) -> NO SUPPORT
+  WARN DP-M-107-D_snap_coupon_tray thinner than 1.2 mm: 0.5 mm3, about 0.97 mm thick, X 138.3..139.6  Y 12.7..14.0  Z 0.3..0.7
+PASS DP-M-107-D_snap_coupon_tray pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 1 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-108-D_snap_coupon_cap.stl  size [11.7, 7.4, 11.6]  [slab of the real cap (plate, top arc, skirt, one curved tongue with hook)]
+  DP-M-108-D_snap_coupon_cap: print height 11.6 mm, footprint 11.7 x 7.4 mm; overhang patches > 45 deg: 3 (1 above 6 mm2) -> CHECK
+    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 144.0..151.0  y -12.9..-10.5
+PASS DP-M-108-D_snap_coupon_cap pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-109-D_stem_fit_coupon.stl  size [13.0, 52.0, 9.0]  [pegs lying along the bed, 7.8 / 7.9 / 8.0 / 8.1, lower arc flat]
+  DP-M-109-D_stem_fit_coupon: print height 9.0 mm, footprint 13.0 x 52.0 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-109-D_stem_fit_coupon pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-104-A_cable_clip.stl  size [11.8, 22.7, 8.0]  [standing 8 mm tall on its plan profile: arms bend in the layer plane, no support]
+  DP-M-104-A_cable_clip: print height 8.0 mm, footprint 11.8 x 22.7 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-104-A_cable_clip      pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  thin-feature gate (DP-M-101-D_tray, DP-M-102-D_cap, DP-M-104-A_cable_clip, DP-M-106-D_rear_slot_coupon, DP-M-107-D_snap_coupon_tray, DP-M-108-D_snap_coupon_cap, DP-M-109-D_stem_fit_coupon): PASS
+RESULT: PASS

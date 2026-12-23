@@ -1,0 +1,45 @@
+=== 1. cap snap tongues (10 hooks, a = 13.85 mm), PETG, tongue printed standing up -> bends across the layers (layers_ok False) ===
+  once     : strain 0.50 % (limit 0.80 %, ratio 0.63), force to flex one tongue 1.94 N, insertion 4.0 N, release 4.0 N, verdict OK
+  frequent : strain 0.50 % (limit 0.40 %, ratio 1.25), force to flex one tongue 1.94 N, insertion 4.0 N, release 4.0 N, verdict FAIL (strain)
+  CLASS CHOSEN: once (assembled at most 3 times; service opening only). Frequent opening (200+) is NOT met unless the verdict above says OK; lengthen the tongues first (strain ~ 1/a^2).
+  cap: 10 hooks: assembly force 40 N (all tongues flexed together, friction on the side walls not included), release (lift off) 40 N; the limits for `once` are 60 N / 100 N
+  load path of a hook release: hook face -> tongue (1.6 x 9 mm tension 0.28 MPa at 4.0 N) -> tongue root band -> plate; allowable 15 MPa across the layers [?]: margin 53.5
+=== 2. cable bush AP-M-107-B = AutoProbe part (preset autoprobe_v05: hole 11.5, wall_t 2.4, bore 8.2, tube 9.2, 3 tongues + 3 posts, slit 2.9), UNCHANGED ===
+  tongue wall 1.60, length 7.6, b_tot 10.6 mm, flex force 11.9 N, strain 1.66 % (<= 2), insertion 22.1 N (< 30), pull-out tongues 255 N / posts 242 N (>= 50 required)
+  axial slit at the bore 1.00 mm (>= 0.8)
+  relief collar top ro 6.30 ri 4.10: sideways pull 20 N at the tip -> 1.7 MPa (allowable 15) OK
+  relief mid        ro 5.05 ri 3.15: sideways pull 20 N at the tip -> 1.6 MPa (allowable 15) OK
+  relief tip        ro 3.80 ri 2.20: sideways pull 20 N at the tip -> 0.0 MPa (allowable 15) OK
+  seat in the housing: rear wall 2.4 thick (= bush wall_t), hole 11.5, countersink 60 degrees, groove 2.5: identical to the AutoProbe shell; same part, printed twice (once per probe). Cable pull relief: as in AutoProbe (cable tie on the LiYY inside the housing, optional).
+  cables in the bush: RF 2.7 at local x 2.45 (SMA axis z 0), LiYY 3.9 at local x -1.90 (z -4.35): the preset check said they fit (cable_bush.checks).
+=== 3. PRINTED PLASTIC STEM dia 8.0 lying along +x behind the rear wall (y -10.0, z -8.77), integral with the tray, root cone r 4.8 -> 4.0 over 7 mm ===
+  free length behind the rear wall 26.0 mm (user: 26 is enough; requirement >= 20) OK; printed lying (axis along the bed): the bending stress at the root acts ALONG the layers; the flat bottom (z -11.6) keeps the lower arc within 45 degrees: no support
+  probe weight about 49 g = 0.48 N (assumed) [?]; design moment at the stem root 532 N.mm = 500 (cable pull 5.0 N at 100 mm lever, requirement file) + 32 (weight x 66 mm); shear force 5.5 N
+  stem section (circle cut flat) area 45.7 mm2, section modulus 39.7 mm3 (root r 4.8: 68.7 mm3); bending stress along the layers: shaft 13.4 MPa, root 7.8 MPa; allowable along the layers 20 MPa [?], margin 2.6
+  transverse (interlayer) shear at the root 0.11 MPa, allowable 8 MPa [?]: margin 72
+  for comparison, the same stem printed UPRIGHT would load the layers across: root 7.8 MPa vs 15 MPa across the layers [?]: margin 1.9 (this is why it is printed lying)
+  load path into the wall (rear wall 2.4 only): couple 55 N at the root footprint (9.6 mm), lever to the floor 3.0 mm, effective width 11.6 mm -> 14.9 MPa across the layers (allowable 15 [?]) margin 1.00
+  load path into the wall (rear wall 2.4 + inner buttress pad 1.2 = 3.6): couple 55 N at the root footprint (9.6 mm), lever to the floor 3.0 mm, effective width 11.6 mm -> 6.6 MPa across the layers (allowable 15 [?]) margin 2.26
+  -> with the buttress pad (user: keep margin >= 1.1, thicken if cheap) the wall margin is 2.26
+  limit: root at 20 MPa at M = 1373 N.mm = 13.7 N at 100 mm lever; the stem is solid dia 8.0 (no wall under 1.2 mm in it)
+  layout: stem axis y -10.0 z -8.77; bush collar (r 6.3 at y 0, z -2.45) to the stem root (r 4.8): distance of the axes 11.8 mm, gap 0.73 mm; the cables leave at y 0 above the stem (RF z 0, LiYY z -4.35): no collision, bend free
+=== 4. PCB retention (front wings and rear stop blocks) ===
+  front wing stop (-x, pulling the nose out of an adapter): block 1.40 mm thick (x 128.35..129.75) x 6.4 wide, 0.10 mm gap to the shoulder; F 10 N total = 5 N per wing; wing web z -1.75..0.15 stands on the 3.2 mm thick lower wall:
+    bending of the web as a cantilever from the lower wall (lever 1.0 mm): 2.4 MPa across the layers (allowable 15 [?]) margin 6.3; bearing on the shoulder 0.66 MPa; limit force 63 N total
+  rear stop blocks (+x, insertion into the adapter): 2 blocks 4.0 thick x 4.95 wide x 9.4 high, F 20 N total = 10 N per block at the board edge (lever 8.6 mm above the floor): bending 6.5 MPa across the layers (allowable 15 [?]) margin 2.3; a 1.6 mm thick block would see 41 MPa
+  holding down / sideways: 4 cap pillars dia 2.4 press the board on the two ledges (1.6 mm wide, both sides); the slit (0.15 above and below the board) and the side gaps (0.30) limit play; no screw, no glue.
+=== 5. cable clip DP-M-104-A (optional accessory; RF lead dia 2.7, LiYY dia 3.9 from the AutoProbe BOM): two C-rings, arms 8.0 mm, wall 1.6, width 8.0 ===
+  frequent : strain 0.56 % (limit 1.00 %, ratio 0.56), force per arm 3.36 N, insertion 7.0 N, release 17.8 N, verdict OK
+  once     : strain 0.56 % (limit 2.00 %, ratio 0.28), force per arm 3.36 N, insertion 7.0 N, release 17.8 N, verdict OK
+  arms bend in the layer plane (clip printed standing on its plan profile): layers_ok; thin features: wall 1.6, arms 1.6 x 8 x 8 (gate on the clip)
+=== 6. slender / thin features of the design: geometry check + load check ===
+  - cap snap tongues 1.6 x 9 x 13.85 (10 hooks)                    geometric: thin_feature_check on the cap        load: section 1 (strain, release, root)
+  - tray side wall 2.0 + ledge 1.6 (PCB support)                   geometric: thin check on the tray               load: PCB 14 g: 0.07 N per ledge; wall 3.6 mm thick, not slender
+  - hold-down pillars dia 2.4 x 4.9                                geometric: thin check on the cap (>= 1.2)       load: compression only: 2.4 mm dia, 4.5 mm2 x 15 MPa = 68 N
+  - front wing stops 1.4 thick (x 128.35..129.75)                  geometric: thin check on the tray (>= 1.2)      load: section 4 (pull-out, bending of the web)
+  - centre front wall 1.33 thick (cap above the slit, tray below)  geometric: thin check on tray and cap (>= 1.2)  load: no load (PCB guide only)
+  - rear stop blocks 4.0 x 4.95                                    geometric: thin check on the tray               load: section 4 (insertion force)
+  - printed stem dia 8, root cone, rear wall 2.4 + buttress        geometric: thin check on the tray               load: section 3 (root, shear, wall bending with the pad)
+  - bush tongues / posts / relief 1.6 (AP-M-107-B)                 geometric: thin check on the bush               load: section 2 (AutoProbe numbers)
+  - cable clip arms 1.6 x 8                                        geometric: thin check on the clip               load: section 5 (strain)
+RESULT: PASS

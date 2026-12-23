@@ -1,0 +1,9 @@
+Line,Supplier,OrderCode,Description,QtyNeeded,OrderQty,UnitNetPLN,StockChecked,Status,Notes
+1,TME,DIN6325-8M6-30-ST,Dowel pin DIN 6325 / ISO 8734 dia 8 m6 x 30 hardened steel (Elesa+Ganter),1,2,not checked,NOT CHECKED (TME 403),VERIFY,Family 8M6-xx-ST exists at TME (8M6-14-ST page seen); confirm that the 30 mm length is listed and in stock; order 2 (one spare for the fit test)
+2,TME,LIYY4X0.14,Cable HELU LiYY 4x0.14 mm2 (dia 3.9),1 m,"2 m",2.20,"1594 m (2026-12-18, AutoProbe BOM; not rechecked)",ORDER,Already on the AutoProbe order: one order can serve both
+3,TME,MX-502439-0400,Molex CLIK-Mate 502439-0400 plug housing 4 pos,1,2,0.4228,"2700 pcs (2026-12-18, AutoProbe BOM; not rechecked)",HOLD,Wait for the terminals (line 4)
+4,not selected,502438-xxxx,Crimp terminals for 502439-0400,4,not selected,not selected,not selected,HOLD,Part number and wire range not verified: do not order a substitute
+5,not selected,cable tie 2.5 mm,Cable tie about 2.5 x 100 mm,2,10,not selected,not selected,OPTIONAL,Any approved supplier (TME / Conrad / Unite); pull relief inside the housing
+6,TME,BR-DK22214,Brother DK-22214 label tape 12 mm,1,1,35.96,"18 pcs (2026-12-18, AutoProbe BOM; not rechecked)",ORDER (shared),Shared with the AutoProbe order
+,,,,,,,,,
+O1,own,,White PETG filament for the H2D,,,,,OWN,Assign white PETG in Studio (the template's PETG is slot 2 in the Parkside project)

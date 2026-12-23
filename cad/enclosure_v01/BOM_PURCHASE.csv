@@ -1,0 +1,9 @@
+Line,Supplier,OrderCode,Description,QtyNeeded,OrderQty,UnitNetPLN,StockChecked,Status,Notes
+1,TME,LIYY4X0.14,Cable HELU LiYY 4x0.14 mm2 (dia 3.9),1 m,2 m,2.20,"1594 m (2026-12-18, AutoProbe BOM; not rechecked)",ORDER,Already on the AutoProbe order: one order can serve both
+2,TME,MX-502439-0400,Molex CLIK-Mate 502439-0400 plug housing 4 pos,1,2,0.4228,"2700 pcs (2026-12-18, AutoProbe BOM; not rechecked)",HOLD,Wait for the terminals (line 3)
+3,not selected,502438-xxxx,Crimp terminals for 502439-0400,4,not selected,not selected,not selected,HOLD,Part number and wire range not verified: do not order a substitute
+4,not selected,cable tie 2.5 mm,Cable tie about 2.5 x 100 mm,2,10,not selected,not selected,OPTIONAL,Any approved supplier (TME / Conrad / Unite); pull relief inside the housing
+5,TME,BR-DK22214,Brother DK-22214 label tape 12 mm,1,1,35.96,"18 pcs (2026-12-18, AutoProbe BOM; not rechecked)",ORDER (shared),Shared with the AutoProbe order
+D1,TME,DIN6325-8M6-30-ST,Steel dowel 8 m6 x 30 (former stem),0,0,,,DROPPED,Stem is now printed as part of the tray (user answer 2026-12-18 ~22:00)
+O1,own,,White PETG filament for the H2D,,,,,OWN,Assign white PETG in Studio (the template's PETG is slot 2 in the Parkside project)
+O2,own,,External SMA cable and 8 mm open-end wrench,,,,,OWN [?],RF cable OD assumed 2.7 mm

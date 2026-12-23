@@ -3,3 +3,7 @@
 /simulation/ltspice/*.raw
 /simulation/ltspice/*.log
 /simulation/ltspice/*.db
+/cad/**/*.gcode
+/cad/**/*.log
+/cad/**/bambu_check/
+/cad/**/_start_copy_v01/

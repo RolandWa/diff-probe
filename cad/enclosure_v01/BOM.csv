@@ -1,0 +1,18 @@
+Line,Type,PartNo,Description,Qty,Material,PrintFile / SupplierCode,Notes
+1,printed,DP-M-101-A,Tray (back half) with the PRINTED STEM: floor + walls (R4 corners); PCB ledges; front port + wide LED window; rear U-notch for the SMA neck; +y rear cable bay; bush hole + 60 degree countersink in the rear wall; 8 hook grooves; dia 8 stem lying along +x behind the rear wall,1,white PETG,out\print\DP-M-101-A_tray.stl,Prints floor down with the stem lying (flat at the bed); see slice table in README
+2,printed,DP-M-102-A,Cap (label half): 1.6 mm plate with sticker recess 12.6 x 32 x 0.2; 4 hold-down pillars; skirts with 8 snap tongues (hook 0.4),1,white PETG,out\print\DP-M-102-A_cap.stl,Prints label face down; 1 support block at the label recess
+3,printed,DP-M-103-A,Snap-in cable bush for the 4-wire cable (reference design cable_bush.py Params: bore 4.3 / hole 7.6 / wall 1.6 / no slit; installed in the REAR wall),2,white PETG,out\print\DP-M-103-A_cable_bush.stl,1 + 1 spare; tongue end down
+4,printed,DP-M-104-A,Cable clip for the RF cable (OD 2.7 assumed) + the 4-wire cable (OD 3.9): two snap-around C-rings,4,white PETG,out\print\DP-M-104-A_cable_clip.stl,Reusable; 4 on plate 1; set RF_D in the builder if the SMA cable is thicker
+5,printed,DP-M-106-A,Bush fit coupon (2.5 mm wall patch with the bush hole + countersink),1,white PETG,out\print\DP-M-106-A_bush_fit_coupon.stl,Print first (plate 1)
+6,printed,DP-M-107-A,Snap coupon tray slab (real tray geometry x 136..150),1,white PETG,out\print\DP-M-107-A_snap_coupon_tray.stl,Print first; tests the hook / groove fit
+7,printed,DP-M-108-A,Snap coupon cap slab (real cap geometry x 136..150 with one tongue),1,white PETG,out\print\DP-M-108-A_snap_coupon_cap.stl,Print first
+8,printed,DP-M-109-A,Stem fit coupon: four pegs lying (dia 7.8 / 7.9 / 8.0 / 8.1) with the lower arc flat,1,white PETG,out\print\DP-M-109-A_stem_fit_coupon.stl,Try in the user's magnetic dial-indicator stand clamp; then set STEM_D in the builder
+9,purchased,LIYY4X0.14,Multicore cable HELU LiYY 4x0.14 mm2 dia 3.9 (power cable V+ / GND / V- / Offset),1,PVC,TME LIYY4X0.14 (from the AutoProbe BOM 2026-12-18),Not rechecked; strip about 50 mm of the jacket inside the housing
+10,purchased,502439-0400,Molex CLIK-Mate plug housing 4 circuits 2.00 mm (mates with the board header 502494-0470),1,PA,TME MX-502439-0400 (AutoProbe BOM: HOLD),HOLD until the crimp terminals are identified
+11,purchased,502438-xxxx,Crimp terminals for the 502439 housing (4 pcs),4,CuAlloy,not selected,HOLD: part number and wire range NOT verified (0.14 mm2 is about AWG 26; CLIK-Mate terminals are specified for finer wire [?])
+12,purchased,SMA-CABLE,External SMA cable (RF signal) that screws onto J4,1,coax,user's own cable,OD assumed 2.7 mm (RG-174 class) [?]
+13,purchased,TIE-2.5,Cable tie about 2.5 x 100 mm (pull relief on the 4-wire jacket against the inner end of the bush tube),2,PA66,not selected (any approved supplier),Recommended: the bush is a bending relief only
+14,purchased,BR-DK22214,Label tape Brother DK-22214 12 mm continuous,1,paper,TME BR-DK22214 (AutoProbe BOM),Shared with the AutoProbe label; recess 12.6 mm wide
+15,own,,White PETG (Bambu Lab H2D),,PETG,,Plates 1 and 2 of bambu\DiffProbe_v01_H2D_PETG.3mf
+16,DROPPED 2026-12-18,DOWEL 8 m6 x 30,Steel dowel pin for the stem,0,,TME DIN6325-8M6-30-ST,Replaced by the printed stem (user answer 2026-12-18 ~22:00): not purchased
+17,not needed,,Screws / nuts / inserts / metal stem,0,,,Snap-fit design only

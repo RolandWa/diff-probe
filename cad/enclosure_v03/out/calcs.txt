@@ -1,0 +1,48 @@
+=== 1. cap snap tongues (6, curved shell strips: skirt 5.50 mm + quarter arc R_mid 4.2, path 12.1 mm, root at the plate), PETG, printed standing up -> bends ACROSS the layers ===
+  energy integral J = 507 mm3 -> equivalent straight beam a_eff = 11.50 mm (v02 straight tongues: 13.85); stiffness k = E I / J = 6.59 N/mm (I = 2.39 mm4); force to flex one tongue by 0.20 mm (hook depth 0.40 - side gap 0.20): 1.32 N
+  root bending (moment arm 9.70 mm): strain 0.31 %, stress 4.3 MPa (worst case with the full hook depth 0.40: 0.61 %); straight-beam formula 1.5 h y / a_eff^2: 0.36 %
+  once     : straight-equivalent strain 0.36 % (limit across the layers 0.80 %, ratio 0.45), force 1.32 N, insertion 2.7 N, release 2.7 N, verdict OK
+  frequent : straight-equivalent strain 0.36 % (limit across the layers 0.40 %, ratio 0.91), force 1.32 N, insertion 2.7 N, release 2.7 N, verdict CAUTION
+  CLASS CHOSEN: once (assembled at most 3 times; service opening only). The curved-beam root strain 0.31 % is below the `once` limit 0.80 % (x 2.6 margin); `frequent` (0.40 %) would also be met.
+  cap: 6 hooks: assembly force 16 N (all tongues flexed together, friction on the side walls not included), release (lift off) 16 N; the limits for `once` are 60 N / 100 N, release must exceed 5 N
+  load path of a hook release: hook face -> tongue (1.6 x 9 mm tension 0.24 MPa at 2.7 N) -> quarter arc -> plate; allowable 15 MPa across the layers [?]: margin 61.3
+=== 2. rear slot: SMA neck (wide part 5.85) + LiYY (narrow part 4.40, saddle r 2.20) and the cable tie anchor ===
+  anchor: mini cable tie (band <= 1.8 x 0.5 [?]) around the jacket inside the wall: ring OD 4.9 > narrow slot 4.4 (the ring cannot pass), head turned to the side bears on the pad face x 174.40; floor pocket x 172.50..174.35, floor left 1.50 mm
+  load path: cable 50 N pull -> tie (friction on the jacket: NOT calculable, test with a spring scale [?]) -> tie head -> pad face (bearing 3.4 mm2: 14.7 MPa vs 30 [?], margin 2.0) -> pads (3.35 thick) -> floor / side walls
+  pad bending (cantilever from the floor top, conservative: no lateral support): 2 pads 3.3 wide x 3.35 thick, load 25 N each at 2.1 mm above the floor top: 8.5 MPa across the layers (allowable 15 [?]), margin 1.76
+  without the pads (wall 2.0 only, strips beside the slot 3.3 wide): 24 MPa -> the pads are needed
+  NOT calculable [?]: slip of the tie on the PVC jacket (typical hold of a cinched tie on a cable 30 .. 100 N [?]); the J3 plug latch (not rated here) is the second link. Test: pull 50 N with a spring scale before use.
+  window: between the SMA neck (bottom z -2.68) and the LiYY (top z -4.95) the slot is open 5.85 x 2.27 mm (light / dust opening, no RF shield claimed); the cap tab covers the slot above the neck (gap 0.27).
+=== 3. PRINTED PLASTIC STEM dia 8.0 x 10 mm lying along +x behind the rear wall (y -9.0, z -8.17; tip x 190.8), integral with the tray, root cone r 4.8 -> 4.0 over 5 mm (shoulder) ===
+  free length behind the rear wall 10.0 mm (user answer 2026-12-23: the stand has ONE 8 mm hole, depth 10 mm = fully enough; ISO 463 minimum straight stem 8.5 .. 15.5 [V, STAND_REFERENCE.md]) OK; printed lying: bending along the layers
+  probe weight about 30 g = 0.29 N (assumed) [?]; design moment at the stem root 508 N.mm = 500 (cable pull 5.0 N at 100 mm lever, requirement file) + 8 (weight x 27.8 mm to the centre of mass x 150); shear force 5.3 N
+  stem section (circle cut flat) area 45.7 mm2, section modulus 39.7 mm3 (root r 4.8: 68.7 mm3); bending stress along the layers: shaft 12.8 MPa, root 7.4 MPa; allowable along the layers 20 MPa [?], margin 2.7
+  transverse (interlayer) shear at the root 0.11 MPa, allowable 8 MPa [?]: margin 75
+  the same stem printed UPRIGHT would load the layers across: root 7.4 MPa vs 15 MPa across the layers [?]: margin 2.0 (this is why it is printed lying)
+  load path into the wall: couple 53 N at the root footprint (9.6 mm), lever to the floor 3.0 mm, effective width 11.6 mm, wall + stop block 3.75 thick (x 174.0..177.75) -> 5.8 MPa across the layers (allowable 15 [?]) margin 2.57; the bare 2.0 mm wall would give 20.5 MPa
+  limit: root at 20 MPa at M = 1373 N.mm = 13.7 N at 100 mm lever; the stem is solid dia 8.0 (no wall under 1.2 mm in it)
+  layout: stem axis y -9.0 z -8.17; distance to the SMA axis 12.16 mm, minus the stem radius 4.0 = 8.16 vs the 8 mm wrench head r 7.3 (clear by 0.86); LiYY at y 0 z -6.90: no collision, cables leave beside the stem
+=== 4. PCB retention (front wings and rear stop blocks) ===
+  front wing stop (-x, pulling the nose out of an adapter): block 1.40 mm thick (x 128.35..129.75) x 6.4 wide, 0.10 mm gap to the shoulder; F 10 N total = 5 N per wing:
+    bending of the web as a cantilever from the lower body (lever 1.0 mm): 2.4 MPa across the layers (allowable 15 [?]) margin 6.3; bearing on the shoulder 0.66 MPa; limit force 63 N total
+  rear stop blocks (+x, insertion into the adapter): 2 blocks 3.75 thick (merged with the 2.0 wall) x 4.95 wide x 8.8 high, F 20 N total = 10 N per block at the board edge (lever 8.0 mm above the floor): bending 6.9 MPa across the layers (allowable 15 [?]) margin 2.2
+  holding down / sideways: 4 cap pillars dia 2.4 press the board on the two ledges (1.6 mm wide, both sides); the slit (0.15 above and below the board) and the side gaps (0.30) limit play; no screw, no glue.
+=== 5. cable clip DP-M-104-A (unchanged part; RF lead dia 2.7, LiYY dia 3.9): two C-rings, arms 8.0 mm, wall 1.6, width 8.0 ===
+  frequent : strain 0.56 % (limit 1.00 %, ratio 0.56), force per arm 3.36 N, insertion 7.0 N, release 17.8 N, verdict OK
+  once     : strain 0.56 % (limit 2.00 %, ratio 0.28), force per arm 3.36 N, insertion 7.0 N, release 17.8 N, verdict OK
+=== 5b. tilted underside (v03-D): probe lying on the DUT, angle 18.45 deg ===
+  gravity component along the incline (nose-down side): 0.093 N for 30 g (taped probe: negligible; the wings are the -x stop, 0.10 gap) [?]
+  floor: 1.6 perpendicular (vertical 1.69) parallel to the plane from the cavity front x 131.70, flat floor top z -9.00 behind x 151.9; PCB ledges start at x 129.73 where they are 1.60 thick; wing blocks x 128.35..129.75 stand 7.0 high on the plane
+  front block under the board between the wings and the cavity (x 129.75..131.70) is removed: the floor there would be thinner than 1.6 (open front, nothing under the nose)
+=== 6. slender / thin features of the design: geometry check + load check ===
+  - cap curved tongues 1.6 x 9 (6 hooks, path 12.1)                geometric: thin_feature_check on the cap        load: section 1 (root strain, release, root tension)
+  - tray side wall 2.0 + ledge 1.6 (PCB support)                   geometric: thin check on the tray               load: PCB 14 g: 0.07 N per ledge; wall 3.6 mm thick, not slender
+  - hold-down pillars dia 2.4 x 2.95                               geometric: thin check on the cap (>= 1.2)       load: compression only: 2.4 mm dia, 4.5 mm2 x 15 MPa = 68 N
+  - front wing stops 1.4 thick (x 128.35..129.75)                  geometric: thin check on the tray (>= 1.2)      load: section 4 (pull-out, bending of the web)
+  - centre front wall 1.33 thick (cap above the slit, tray below)  geometric: thin check on tray and cap (>= 1.2)  load: no load (PCB guide only)
+  - rear wall 2.0 + pads, slot legs, cap tab 1.6 x 9.2 x 2.0       geometric: thin check on tray and cap           load: section 2 (cable pull 50 N, pads)
+  - rear stop blocks 3.75 x 8.8                                    geometric: thin check on the tray               load: section 4 (insertion force)
+  - printed stem dia 8, root cone, wall + stop block 3.75          geometric: thin check on the tray               load: section 3 (root, shear, wall bending)
+  - floor under the tie pocket 1.5                                 geometric: thin check on the tray               load: section 2 (no load)
+  - cable clip arms 1.6 x 8                                        geometric: thin check on the clip               load: section 5 (strain)
+RESULT: PASS

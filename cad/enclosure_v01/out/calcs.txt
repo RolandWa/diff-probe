@@ -1,0 +1,35 @@
+=== 1. cap snap tongues (8 hooks), PETG, tongue printed standing up -> bends across the layers (layers_ok False) ===
+  once     : strain 0.63 % (limit 0.80 %, ratio 0.79), force to flex one tongue 2.74 N, insertion 5.7 N, release 5.7 N, verdict OK
+  frequent : strain 0.63 % (limit 0.40 %, ratio 1.57), force to flex one tongue 2.74 N, insertion 5.7 N, release 5.7 N, verdict FAIL (strain)
+  CLASS CHOSEN: once (assembled at most 3 times; service opening only). Frequent opening (200+) is NOT met: see the verdict above; lengthen the tongues first (strain ~ 1/a^2).
+  cap: 8 hooks: assembly force 46 N (6 tongues flexed at the end of the stroke, friction on the side walls not included), release (lift off) 46 N; the limits for `once` are 60 N / 100 N
+  load path of a hook release: hook face -> tongue (1.6 x 9 mm tension 0.40 MPa at 5.7 N) -> tongue root band -> plate; allowable 15 MPa across the layers [?]: margin 38.0
+=== 2. one-cable bush (reference design cable_bush.py, Params derived: bore 4.3, hole 7.6, wall 1.6, 22 degree slits) ===
+  tongues 3 x 43 degree: wall 1.60, length 7.6, b_tot 6.6 mm, flex force 7.4 N, strain 1.66 % (<= 2), insertion 13.8 N (< 30), pull-out tongues 159 N / posts 122 N (>= 50 required)
+  axial slit at the bore 0.82 mm (>= 0.8)
+  relief collar top ro 4.35 ri 2.15: sideways pull 20 N at the tip -> 3.9 MPa (allowable 15) OK
+  relief mid        ro 4.05 ri 2.15: sideways pull 20 N at the tip -> 2.5 MPa (allowable 15) OK
+  relief tip        ro 3.75 ri 2.15: sideways pull 20 N at the tip -> 0.0 MPa (allowable 15) OK
+  cable pull: the bush bore is a clearance fit (bending relief); pull relief = one cable tie around the jacket against the inner end ring of the tube: ring 1.6 mm x annulus r 2.15..3.75 = 30 mm2, 50 N -> 1.7 MPa
+=== 3. PRINTED PLASTIC STEM dia 8.0 lying along +x behind the rear wall (y -10.0, z -8.77), integral with the tray, root cone r 4.8 -> 4.0 over 7 mm ===
+  free length behind the rear wall 26.0 mm (requirement >= 20) OK; printed lying (axis along the bed): the bending stress at the root acts ALONG the layers; the flat bottom (z -11.6) keeps the lower arc within 45 degrees: no support
+  probe weight about 34 g = 0.33 N (assumed) [?]; design moment at the stem root 514 N.mm = 500 (cable pull 5.0 N at 100 mm lever, requirement file) + 14 (weight x 43 mm); shear force 5.3 N
+  stem section (circle cut flat) area 45.7 mm2, section modulus 39.7 mm3 (root r 4.8: 68.7 mm3); bending stress along the layers: shaft 12.9 MPa, root 7.5 MPa; allowable along the layers 20 MPa [?, assumed, PETG tensile along the filament about 40 MPa with a safety factor 2], margin 2.7
+  transverse (interlayer) shear at the root 0.11 MPa, allowable 8 MPa [?]: margin 74
+  for comparison, the same stem printed UPRIGHT would load the layers across: root 7.5 MPa vs 15 MPa across the layers [?]: margin 2.0 (this is why it is printed lying)
+  load path into the rear wall: couple 54 N at the root footprint (9.6 mm), wall 2.5 mm thick, lever to the floor 3.0 mm, effective width 11.6 mm -> 13.3 MPa across the layers (allowable 15 [?]) margin 1.13
+  the stem is solid dia 8.0 (no wall under 1.2 mm in it); thin-feature gate on the tray covers the root; limit: root at 20 MPa at M = 1373 N.mm = 13.7 N at 100 mm lever
+  layout: stem axis at y -10.0 z -8.77; distance to the SMA axis 13.30 mm minus stem r 4.0 = 9.30 > wrench radius 8.0; bush axis y 11.0 z -5.60 is 21 mm from the stem axis; the coax runs on the SMA axis, the 4-wire cable leaves at the bush: no collision, free bend radius >= 20 mm for the LiYY (5 x D) [?]
+=== 3b. cable clip DP-M-104-A (RF cable dia 2.7 assumed, 4-wire LiYY dia 3.9): two C-rings, arms 8.0 mm, wall 1.6, width 8.0 ===
+  frequent : strain 0.56 % (limit 1.00 %, ratio 0.56), force per arm 3.36 N, insertion 7.0 N, release 17.8 N, verdict OK
+  once     : strain 0.56 % (limit 2.00 %, ratio 0.28), force per arm 3.36 N, insertion 7.0 N, release 17.8 N, verdict OK
+  arms bend in the layer plane (clip printed standing on its plan profile): layers_ok; the lead-in is 45 degrees, the cable leaves again against the 0.15 mm per arm interference (release about the insertion force); thin features: wall 1.6, arms 1.6 x 8 x 8 (gate on the clip)
+=== 4. slender / thin features of the design: geometry check + load check ===
+  - cap snap tongues 1.6 x 9 x 12.35 (8 hooks)                 geometric: thin_feature_check on the cap    load: section 1 (strain, release, root)
+  - tray side wall 2.0 + ledge 1.6 (PCB support)               geometric: thin check on the tray           load: PCB 14 g: 0.07 N per ledge; wall 3.6 mm thick, not slender
+  - hold-down pillars dia 2.4 x 3.4                            geometric: thin check on the cap (>= 1.2)   load: compression only: 2.4 mm dia, 4.5 mm2 x 15 MPa = 68 N
+  - printed stem dia 8, root cone, rear wall 2.5               geometric: thin check on the tray           load: section 3 (root, shear, wall bending)
+  - LED window webs 1.5 (to the port) and 2.6 (to the back face) geometric: thin check on the tray           load: no load
+  - bush tongues / posts / relief 1.6                          geometric: thin check on the bush           load: section 2
+  - cable clip arms 1.6 x 8                                    geometric: thin check on the clip           load: section 3b (strain 0.56 %)
+RESULT: PASS

@@ -1,0 +1,3 @@
+slice of all plates: rc=0 Success.
+plate 1 (Fit coupons and cable clips (print first)): time=52m 2s; total estimated time: 57m 23s filament=12.09 g layers=126 support-blocks=0 floating-shell=63 overhang-wall=0 bridge=4
+plate 2 (Enclosure tray (with the stem) and cap): time=47m 3s; total estimated time: 52m 24s filament=15.53 g layers=74 support-blocks=1 floating-shell=27 overhang-wall=14 bridge=2

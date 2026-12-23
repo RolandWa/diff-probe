@@ -1,0 +1,90 @@
+{
+ "R1": {
+  "kicad_at": [
+   129.286,
+   96.7
+  ],
+  "rot": 0.0,
+  "side": "F",
+  "pad_x": [
+   128.506,
+   130.066
+  ],
+  "pad_kicad_y": [
+   96.38,
+   97.02
+  ],
+  "pad_y_my_frame": [
+   0.98,
+   1.62
+  ]
+ },
+ "R2": {
+  "kicad_at": [
+   129.286,
+   99.314
+  ],
+  "rot": 0.0,
+  "side": "F",
+  "pad_x": [
+   128.506,
+   130.066
+  ],
+  "pad_kicad_y": [
+   98.994,
+   99.634
+  ],
+  "pad_y_my_frame": [
+   -1.634,
+   -0.994
+  ]
+ },
+ "J1": {
+  "kicad_at": [
+   126.7,
+   98.0
+  ],
+  "rot": -90.0,
+  "side": "F",
+  "pad_x": [
+   126.2,
+   127.2
+  ],
+  "pad_kicad_y": [
+   95.23,
+   100.77
+  ],
+  "pad_y_my_frame": [
+   -2.77,
+   2.77
+  ]
+ },
+ "front_faces": {
+  "wing_front_x": 128.35,
+  "centre_face_x": 130.37,
+  "tray_wing_back_x": 129.75,
+  "cavity_front_x": 131.7,
+  "notch_half_width": 4.1,
+  "notch_centre_y": -0.03,
+  "clearance_R_pad_rear_to_centre_face": 0.304,
+  "wing_front_vs_R_pad_front": -0.156,
+  "shoulder_x": 129.85,
+  "clearance_wing_back_to_shoulder": 0.1,
+  "slit_z": [
+   -1.75,
+   0.15
+  ]
+ },
+ "exposed_region": {
+  "area_mm2": 30.77,
+  "bounds_xy": [
+   124.68,
+   -4.08,
+   130.37,
+   4.02
+  ],
+  "x_from": 124.68,
+  "nose_exposed_length_wings": 3.67,
+  "nose_exposed_length_centre": 5.69
+ }
+}

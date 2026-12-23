@@ -1,0 +1,79 @@
+LED D3 from the PCB: KiCad position (137.414, 98.044), rotation -90 deg, B side; my frame x 137.414 y -0.044 z -2.30; beam axis -x, half angle 60 deg
+FRONT: R1 pads x 128.506..130.066 (KiCad Y 96.380..97.020), R2 pads x 128.506..130.066 (KiCad Y 98.994..99.634), J1 pads x 126.200..127.200 (KiCad Y 95.230..100.770); shoulder x 129.85
+FRONT faces: wings x 128.35 (R pad front edge 128.506), centre face x 130.37 (clearance 0.30 to the R pad rear edge 130.066), cavity front x 131.70; exposed PCB area 30.8 mm2, nose exposed 3.67 mm (wings) / 5.69 mm (centre)
+hold-down pillar spots (x, y): [(141.0, 7.5), (141.0, -7.5), (162.25, 7.5), (164.0, -7.5)]
+tray           watertight=True solids=1 size=[128.9, 29.2, 18.1] volume=15521mm3
+cap            watertight=True solids=1 size=[100.3, 28.7, 16.1] volume=8788mm3
+bush           watertight=True solids=1 size=[27.2, 12.6, 12.6] volume=1149mm3
+coupon_bush    watertight=True solids=1 size=[24.0, 18.0, 2.4] volume=776mm3
+coupon_stem    watertight=True solids=1 size=[23.0, 52.0, 9.0] volume=5010mm3
+clip           watertight=True solids=1 size=[11.8, 22.7, 8.0] volume=728mm3
+overall housing: X 128.35..231.30 (103.0 long), Y -14.35..14.35 (28.70 wide), Z -11.6..6.5 (18.1 mm total height); with the stem x to 257.3 (129.0 long)
+snap_tray      watertight=True solids=1 size=[14.0, 7.4, 16.3] volume=781mm3
+snap_cap       watertight=True solids=1 size=[14.0, 7.4, 16.1] volume=478mm3
+--- 1. dimensional audit ---
+  PCB x 124.68..173.85, y -10.25..10.25
+  FRONT: wing front x 128.35 (R pad front edge 128.506: +-0.16), centre face x 130.37 (R pad rear edge 130.066: clearance 0.30), tray wing back x 129.75 (board shoulder x 129.85: gap 0.10), cavity front x 131.70 (U1/U2 pads x 131.80: gap 0.10)
+  FRONT: J1 pads x 126.20..127.20 are 1.15 mm in front of the wings; exposed nose length 3.67 mm (wings) / 5.69 mm (centre); exposed PCB area 30.8 mm2; nose tip 124.68
+  cavity x 131.70..228.90, y +-10.55 (PCB side gap 0.30, shoulder width |y| 9.05 up to x 133.4), ceiling z 4.90 (SMA plug nut corners up 4.62, tallest top part 2.15)
+  PCB rear edge x 173.85, +x stop blocks x 174.0..178.0 (gap 0.15), SMA model bounds x 169.13..183.21
+  SMA plug (AP drawing): hex part x 178.2..190.2, sleeve dia 5.6 to x 215.6 (sleeve 25.4 mm kept), tube mouth x 219.6 (sleeve end + 4.0), rear wall x 228.90..231.30 (bush seat: wall 2.4, hole 11.5, groove 2.5)
+  bush axis y 0.00 z -2.45 (RF lobe on the SMA axis z 0, LiYY lobe z -4.15); stem axis y -10.0 z -8.77: free length 26.0 mm behind the rear wall
+  total height 18.1 mm: label face z 6.5, back face z -11.6; floor 2.0, plate 1.6, side walls 2.0 + skirt 1.6
+--- 2. seated overlaps in the assembly pose (mm3), must be < 0.5 ---
+  all other pairs below 0.05 mm3 (49 pairs checked)
+  snap coupon tray x cap (relaxed hooks in the grooves): 0.00 mm3
+--- 3. assembly sequence (rigid sweeps; d = 0 is the seated pose) ---
+PASS  A1 PCB assembly (with J4 jack, nothing else attached) lowered (-z) into the open tray  [61 positions, max overlap 0.00 mm3]  - SMA jack and thread stand free inside the long cavity
+PASS  A2a lead's SMA plug (hex 12 + sleeve 5.6) pulled in through the dia 11.5 rear hole along the hole axis (y 0, z -2.45)  [71 positions, max overlap 0.00 mm3]  - the RF lead (flexible) trails behind the sleeve and is not swept
+PASS  A2b plug moved to the parking pose on the floor (y 5.9, z -4.78)  [14 positions, max overlap 0.00 mm3]  - parking pose keeps x >= 191.2 clear of the J3 plug zone
+PASS  A3a J3 plug (4 circuits, assembled inside the open tray) lowered (-z) behind the J4 jack (x +16.5 from the mated pose)  [13 positions, max overlap 0.00 mm3]  - needs the SMA plug NOT seated: otherwise the nut (z -4.62) blocks the path
+PASS  A4a lead's SMA plug lifted (+z) from the parking pose to the SMA axis height  [11 positions, max overlap 0.00 mm3]  - J3 plug already mated (A3); the jacket (flexible) is routed aside meanwhile
+PASS  A4b plug moved sideways (-y) onto the SMA axis, still 13.0 mm behind the thread  [13 positions, max overlap 0.00 mm3]
+PASS  A4c plug moved forward (-x) onto the J4 thread and screwed on (translation part)  [14 positions, max overlap 0.00 mm3]  - the nut passes the thread; the jacket (flexible) lies on the floor meanwhile and is checked below the nut in the seated overlaps (corners down 4.62)
+PASS  A5 8 mm open-end wrench (head r 7.3, arms 2.9, jaw opens downwards, handle up) lowered (-z) onto the nut, cap still open  [61 positions, max overlap 0.00 mm3]  - access from above, tray open
+PASS  A6 bush pressed sideways (+y -> -y through the slit 2.9) onto the RF lead outside the wall, 20 mm behind the wall  [33 positions, max overlap 0.00 mm3]  - the LiYY is threaded endwise through its lobe beforehand (not swept)
+PASS  A7 bush (barbs flexed) pressed (-x) into the rear hole, tongues flexed, collar seats in the countersink  [17 positions, max overlap 0.00 mm3]  - rigid sweep with the barbs flexed to the shaft dia; relaxed barbs are tested as a seated overlap
+PASS  A8 cap lowered (-z) over the tray side walls with the PCB, plug, cables and bush in place, hooks flexed  [31 positions, max overlap 0.00 mm3]  - hook bumps removed (flexed state); pillars touch the PCB top at the end
+PASS  A9 service: cap lifted (+z) off the tray with everything connected  [31 positions, max overlap 0.00 mm3]  - same path as A8 reversed
+PASS  C1 snap coupon: cap slab (flexed) lowered onto the tray slab  [31 positions, max overlap 0.00 mm3]
+PASS  C2 cable dia 2.7 pushed through the slot of the flexed clip  [40 positions, max overlap 0.00 mm3]  - arms flexed to cable dia + 0.05 (rigid sweep); relaxed clip: seated overlap tested below
+PASS  C3 cable dia 3.9 pushed through the slot of the flexed clip  [41 positions, max overlap 0.00 mm3]  - arms flexed to cable dia + 0.05 (rigid sweep); relaxed clip: seated overlap tested below
+  negative control (a) (SMA plug scaled x1.3): step A2a FAILS as it must
+  negative control (b) (SMA plug already seated): step A3a FAILS as it must -> the J3 plug must be mated BEFORE the SMA plug is screwed on
+--- 3b. J3 plug vs J4 flange during mating ---
+  INFO (board level, not gated): J3 plug (9.65 x 12.0 x 6.6, top z -1.80) during the last 6 mm of mating vs the J4 flange (x 173.7..175.3, bottom z -3.10): max overlap 10.3 mm3 -> COLLIDES (check the real plug outline / flange on the board) [?]
+--- 4. LED beam through the open front ---
+  LED beam through the open front (notch y -0.03 +- 4.1, below the board z -9.6..-1.75): 673 / 675 rays clear (100 %), centre ray CLEAR
+  beam angles that leave the housing (from the LED axis; the cone is +-60 deg [DS 120 deg viewing angle]): plan +-26 deg, downwards up to 42 deg, upwards only 5 deg (the PCB covers the rest)
+--- 5. print orientation, overhang screening, thin-feature gate ---
+  print/DP-M-101-B_tray.stl  size [128.9, 29.2, 18.1]  [floor down; walls, wings, stops, rails vertical; stem lying along x (flat at the bed); hook grooves 45 degree roofs]
+  DP-M-101-B_tray: print height 18.1 mm, footprint 128.9 x 29.2 mm; overhang patches > 45 deg: 13 (1 above 6 mm2) -> CHECK
+    [check  ] area   20.8 mm2  overhang 60 deg         z 13.2..15.5  x 228.9..231.3  y -4.1..4.1
+PASS DP-M-101-B_tray            pitch 0.16 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-102-B_cap.stl  size [100.3, 28.7, 16.1]  [label face down (smooth plate on the bed), front wall, skirts and tongues up, hooks at the top end with 45 degree undersides]
+  DP-M-102-B_cap: print height 16.1 mm, footprint 100.3 x 28.7 mm; overhang patches > 45 deg: 1 (1 above 6 mm2) -> CHECK
+    [check  ] area  401.2 mm2  bridge span 12.6 mm     z 0.2..0.2  x 140.0..172.0  y -6.3..6.3
+PASS DP-M-102-B_cap             pitch 0.16 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/AP-M-107-B_cable_bush.stl  size [12.6, 12.6, 27.2]  [AutoProbe part, preset autoprobe_v05: tongue end down, collar and relief up]
+  AP-M-107-B_cable_bush: print height 27.2 mm, footprint 12.6 x 12.6 mm; overhang patches > 45 deg: 29 (0 above 6 mm2) -> NO SUPPORT
+  WARN AP-M-107-B_cable_bush      thinner than 1.2 mm: 1.2 mm3, about 0.80 mm thick, X 4.2..4.7  Y 2.8..3.5  Z 0.3..8.9
+  WARN AP-M-107-B_cable_bush      thinner than 1.2 mm: 1.0 mm3, about 0.80 mm thick, X 4.2..4.4  Y 2.1..4.3  Z 11.2..26.9
+PASS AP-M-107-B_cable_bush      pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 2 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-106-B_bush_seat_coupon.stl  size [24.0, 18.0, 2.4]  [flat; hole 11.5 + 60 degree countersink of the rear wall, 2.4 thick]
+  DP-M-106-B_bush_seat_coupon: print height 2.4 mm, footprint 24.0 x 18.0 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-106-B_bush_seat_coupon pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-107-B_snap_coupon_tray.stl  size [14.0, 7.4, 16.3]  [slab of the real tray (wall, rim, groove)]
+  DP-M-107-B_snap_coupon_tray: print height 16.3 mm, footprint 14.0 x 7.4 mm; overhang patches > 45 deg: 1 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-107-B_snap_coupon_tray pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-108-B_snap_coupon_cap.stl  size [14.0, 7.4, 16.1]  [slab of the real cap (plate, skirt, one tongue with hook)]
+  DP-M-108-B_snap_coupon_cap: print height 16.1 mm, footprint 14.0 x 7.4 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-108-B_snap_coupon_cap pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-109-A_stem_fit_coupon.stl  size [23.0, 52.0, 9.0]  [pegs lying along the bed, 7.8 / 7.9 / 8.0 / 8.1, lower arc flat]
+  DP-M-109-A_stem_fit_coupon: print height 9.0 mm, footprint 23.0 x 52.0 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-109-A_stem_fit_coupon pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  print/DP-M-104-A_cable_clip.stl  size [11.8, 22.7, 8.0]  [standing 8 mm tall on its plan profile: arms bend in the layer plane, no support]
+  DP-M-104-A_cable_clip: print height 8.0 mm, footprint 11.8 x 22.7 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT
+PASS DP-M-104-A_cable_clip      pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+  thin-feature gate (DP-M-101-B_tray, DP-M-102-B_cap, AP-M-107-B_cable_bush, DP-M-104-A_cable_clip, DP-M-106-B_bush_seat_coupon, DP-M-107-B_snap_coupon_tray, DP-M-108-B_snap_coupon_cap, DP-M-109-A_stem_fit_coupon): PASS
+RESULT: PASS

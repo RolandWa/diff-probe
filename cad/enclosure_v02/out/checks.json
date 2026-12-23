@@ -1,0 +1,92 @@
+{
+ "overlaps": {
+  "tray|ref_pcb": 0.0,
+  "tray|ref_comp_top": 0.0,
+  "tray|ref_comp_bot": 0.0,
+  "tray|ref_j3": 0.0,
+  "tray|ref_plug": 0.0,
+  "tray|ref_led": 0.0,
+  "tray|ref_j1": 0.0,
+  "tray|ref_sma": 0.0,
+  "tray|ref_nut": 0.0,
+  "tray|ref_smaplug": 0.0,
+  "tray|bush": 0.0,
+  "tray|jacket": 0.0,
+  "tray|wires": 0.0,
+  "cap|ref_pcb": 0.0,
+  "cap|ref_comp_top": 0.0,
+  "cap|ref_comp_bot": 0.0,
+  "cap|ref_j3": 0.0,
+  "cap|ref_plug": 0.0,
+  "cap|ref_led": 0.0,
+  "cap|ref_j1": 0.0,
+  "cap|ref_sma": 0.0,
+  "cap|ref_nut": 0.0,
+  "cap|ref_smaplug": 0.0,
+  "cap|bush": 0.0,
+  "cap|jacket": 0.0,
+  "cap|wires": 0.0,
+  "tray|cap": 0.0,
+  "bush|jacket": 0.0,
+  "bush|ref_smaplug": 0.0,
+  "bush|ref_pcb": 0.0,
+  "bush|ref_comp_bot": 0.0,
+  "bush|ref_j3": 0.0,
+  "bush|ref_plug": 0.0,
+  "wires|ref_j3": 0.0,
+  "wires|ref_plug": 0.006706080531842647,
+  "wires|ref_pcb": 0.0,
+  "wires|ref_comp_bot": 0.0,
+  "wires|ref_sma": 0.0,
+  "ref_plug|ref_sma": 0.0,
+  "ref_plug|ref_j3": 0.0,
+  "jacket|ref_j3": 0.0,
+  "jacket|ref_comp_bot": 0.0,
+  "jacket|ref_plug": 0.0,
+  "jacket|ref_sma": 0.0,
+  "jacket|ref_smaplug": 0.0,
+  "jacket|ref_nut": 0.0,
+  "ref_smaplug|ref_sma": 0.0,
+  "ref_smaplug|ref_pcb": 0.0,
+  "ref_smaplug|ref_comp_top": 0.0
+ },
+ "print": {
+  "DP-M-101-B_tray": "CHECK",
+  "DP-M-102-B_cap": "CHECK",
+  "AP-M-107-B_cable_bush": "NO SUPPORT",
+  "DP-M-106-B_bush_seat_coupon": "NO SUPPORT",
+  "DP-M-107-B_snap_coupon_tray": "NO SUPPORT",
+  "DP-M-108-B_snap_coupon_cap": "NO SUPPORT",
+  "DP-M-109-A_stem_fit_coupon": "NO SUPPORT",
+  "DP-M-104-A_cable_clip": "NO SUPPORT"
+ },
+ "thin_ok": {
+  "DP-M-101-B_tray": true,
+  "DP-M-102-B_cap": true,
+  "AP-M-107-B_cable_bush": true,
+  "DP-M-106-B_bush_seat_coupon": true,
+  "DP-M-107-B_snap_coupon_tray": true,
+  "DP-M-108-B_snap_coupon_cap": true,
+  "DP-M-109-A_stem_fit_coupon": true,
+  "DP-M-104-A_cable_clip": true
+ },
+ "pillar_spots": [
+  [
+   141.0,
+   7.5
+  ],
+  [
+   141.0,
+   -7.5
+  ],
+  [
+   162.25,
+   7.5
+  ],
+  [
+   164.0,
+   -7.5
+  ]
+ ],
+ "ok": true
+}

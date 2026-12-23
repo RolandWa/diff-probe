@@ -1,0 +1,108 @@
+{
+ "tray_min_dist": -2.057798067232275e-06,
+ "cap_min_dist": -2.04882604899154e-06,
+ "ref_pcb_min_dist": -0.00031629307338938717,
+ "ref_comp_bot_min_dist": 1.7897169223009686,
+ "ref_led_min_dist": 2.4451595387110827,
+ "ref_j3_min_dist": 4.793197381750428,
+ "ref_plug_min_dist": 6.993155943634196,
+ "wires_min_dist": 9.106482028509214,
+ "jacket_min_dist": 8.354753942503681,
+ "ref_tie_min_dist": 7.817157295893666,
+ "min_floor_thickness_perp": 1.5969145026484006,
+ "underside_area_mm2": 622.621377673389,
+ "underside_x": [
+  128.35000610351562,
+  152.8489990234375
+ ],
+ "housing_h_max": 22.632587752296804,
+ "housing_s_span": [
+  1.5345633305751503,
+  65.64808941731737
+ ],
+ "ref_smaplug_min_h": 14.076562086429055,
+ "jacket_min_h": 8.354753942503681,
+ "heights": {
+  "nose tip bottom edge": [
+   0.0,
+   0.0
+  ],
+  "J1 pad face (top of the pads, x 126.7)": [
+   1.38,
+   2.25
+  ],
+  "housing front bottom (wing, x 128.35)": [
+   3.87,
+   -0.0
+  ],
+  "housing top, front (x 128.35)": [
+   1.53,
+   7.0
+  ],
+  "housing top, rear (x 177.75)": [
+   48.39,
+   22.63
+  ],
+  "housing rear bottom (flat, z -11.0)": [
+   53.32,
+   7.88
+  ],
+  "SMA axis at the rear face": [
+   49.83,
+   18.32
+  ],
+  "LiYY axis at the rear face": [
+   52.02,
+   11.77
+  ],
+  "stem axis at the root": [
+   52.42,
+   10.57
+  ],
+  "stem axis at the tip (x 190.8)": [
+   64.75,
+   14.68
+  ]
+ },
+ "theta_deg": 18.453863979398445,
+ "m_slope": 0.3337001867822564,
+ "tv": 1.6867337921337182,
+ "binding_parts": [
+  [
+   0.3337,
+   "C5",
+   132.132,
+   -2.2
+  ],
+  [
+   0.3224,
+   "C21",
+   132.08200000000002,
+   -2.1
+  ],
+  [
+   0.2929,
+   "D3 LED lens",
+   135.9,
+   -3.0
+  ],
+  [
+   0.2587,
+   "C6",
+   134.291,
+   -2.2
+  ],
+  [
+   0.253,
+   "C20",
+   134.114,
+   -2.1
+  ],
+  [
+   0.2446,
+   "J3 header",
+   160.2,
+   -8.4
+  ]
+ ]
+}
