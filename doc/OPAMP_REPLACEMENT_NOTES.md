@@ -56,7 +56,7 @@ The earlier numbers (including "502 MHz flat" in ngspice) used a single-ended dr
 | **LMH6702**, R3 = 76.8 (+ 73.8 ohm offset node), R4 = R5 = R6 = 150, R1 = R2 = 100, R7 = 49.9, no capacitors | **-3 dB 469 MHz, no peaking, overshoot 4.7 %, gain -0.03 dB, a*b = 0.996** |
 | LMH6702, effective R = 120 / 200 ohm | 526 MHz (6.5 % overshoot) / 392 MHz (2.2 %) |
 
-Recommendation unchanged and now stronger: **replace both OPA847 by LMH6702 (SOT-23-5)** and use the values of `BOM_LMH6702_swap.csv`. [LTspice only; ngspice cross-check and measurement missing.]
+Update 2026-12-23: both variants are kept; use the joint designs (signal path + offset network) of `BOM_VARIANT_A_OPA847.csv` (OPA847) and `BOM_VARIANT_B_LMH6702.csv` (LMH6702: 529 / 610 MHz, identical in ngspice and LTspice); the earlier `BOM_LMH6702_swap.csv` is archived in `D:\Ansys_proj\_ARCHIVE\2026-12-23_superseded_by_variant_boms\`. [LTspice and ngspice for LMH6702; not measured.]
 
 ## Sources
 

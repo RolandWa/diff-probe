@@ -1,8 +1,126 @@
-# Offset design for the OPA847 diff-probe (AutoProbe OFFSET = current source)
+# Offset design for the diff-probe (AutoProbe OFFSET = current source): Variant A (OPA847) and Variant B (LMH6702)
 
-Date: 2026-12-18. Scope: choose the offset network (R9, R10, C13, C16 on the diff-probe board; R2, C1 on the AutoProbe interface board) **without any PCB change** (values / swaps / a part across an existing pad pair only).
+Date: 2026-12-18 (Part II) / 2026-12-23 (Part I). Scope: choose the offset network (R9, R10, C13, C16 on the diff-probe board; R2, C1 on the AutoProbe interface board) **without any PCB change** (values / swaps / a part across an existing pad pair only; Variant B additionally swaps both ICs in the same footprint).
 Evidence labels: [V] verified (datasheet, patent, simulation in this folder), [O] observed in project files or on a web page, [?] unverified / assumption. **Everything below is simulation; nothing was measured on hardware.**
-Final flat-bandwidth part set used throughout (call it **set L**, `D:\Ansys_proj\diff_probe_sim\lt_work\ltspice_robust_result.json`, `doc\BOM_OPA847_optimal_RC.csv`): R1 = R2 = 348 || 3.9 pF, R3 = 348 || 4.7 pF, R4 = 178 || 3.6 pF, R5 = 348, R6 = 604 || 1.6 pF, R7 = 95.3 || 1.0 pF, 0.15 pF pad capacitance on every place. Set 0 = as drawn (R1 = R2 = 100, R3..R6 = 1 k, R7 = 49.9).
+(History, Part II) The first flat-bandwidth part set used in sections 1 ... 9 (call it **set L**, `D:\Ansys_proj\diff_probe_sim\lt_work\ltspice_robust_result.json`, list `BOM_OPA847_optimal_RC.csv`, now archived in `D:\Ansys_proj\_ARCHIVE\2026-12-23_superseded_by_variant_boms\`): R1 = R2 = 348 || 3.9 pF, R3 = 348 || 4.7 pF, R4 = 178 || 3.6 pF, R5 = 348, R6 = 604 || 1.6 pF, R7 = 95.3 || 1.0 pF, 0.15 pF pad capacitance on every place. Set 0 = as drawn (R1 = R2 = 100, R3..R6 = 1 k, R7 = 49.9).
+
+# PART I - CURRENT DESIGN (2026-12-23): two variants, each with a JOINT optimisation of the signal path AND the offset network
+
+Status: **both variants are kept as full deliverables** (user decision 2026-12-18 / coordinator). Variant A = 2 x OPA847 (the part on the board), Variant B = 2 x LMH6702 (SOT-23-5 on the SOT-23-6 footprint). Everything is simulation (LTspice 26, ngspice-46, 0.15 pF pad capacitance on every resistor place [?], TI OPA847 macromodel, National / TI LMH6702 macromodel = typical-curve models); **nothing is measured**. Evidence labels as above: [V] simulated / datasheet, [O] observed in project files, [?] unverified.
+Part II (sections 1 ... 12 below) is the earlier single-ended OPA847 study and is kept as history: its part sets (R3 = 348 ..., "set L") were optimised with the signal on IN_P only and are NOT valid for the true differential drive; only its offset theory (sections 2, 3, 4) and the user answers in section 10 remain current.
+Lists: `doc\BOM_VARIANT_A_OPA847.csv`, `doc\BOM_VARIANT_B_LMH6702.csv` (all changed elements of both boards; the superseded `BOM_OPA847_optimal_RC.csv`, `BOM_LMH6702_swap.csv`, `BOM_OFFSET_NETWORK.csv` are archived in `D:\Ansys_proj\_ARCHIVE\2026-12-23_superseded_by_variant_boms\`). Netlists: `simulation\ltspice\diff_probe_variantA_opa847.cir`, `diff_probe_variantB_lmh6702.cir` (AC, step, offset sweep; parameter `design` selects the AutoProbe-board row).
+
+## A0. Method (both variants)
+
+- Script `D:\Ansys_proj\diff_probe_sim\probe_joint_opt.py` (documented header): differential evolution over 12 continuous variables (R1 = R2, C1 = C2, R3', C3, a, C4, R5, C6, R7, C7, R9, R10; C13 NOT fitted, C16 = AutoProbe C1 = 100 nF, AutoProbe R2 fixed per run), R6 = R5 / a (balanced), **R4 = a (R3' + Zs) with Zs = R10 || R9 in series with R3'** so that a*b = 1. One LTspice run per generation (`.step param k` + `table()` lookups). Every candidate is evaluated at nominal and at two tolerance corners (R +-1 %, C +-0.1 pF), the worst of the three enters the objective.
+- Objective: maximise the -3 dB frequency of the TRUE differential response (pad_p +0.5 V, pad_n -0.5 V, 0.1 V common mode, matched 50 ohm), with penalties for peaking > 0.3 dB, overshoot > 15 %, settling > 3 % (after 7 ns), |gain at 2 MHz| > 0.5 dB, DC differential gain error > 0.5 %, DC common-mode gain > 0.005 (CMRR), offset sensitivity K below the target, |V(pin)| at 1 mA > 4.5 V; LMH6702 only: R4, R6 >= 100 ohm and R7 >= 40 ohm (datasheet: optimised for Rf = 237 ohm, lower values can ring [V, SNOSA03H 8.1]). DC / offset quantities come from the analytic model of `probe_offset_design.py` (validated against both simulators to 0.01 %).
+- Then: E96 / C0G E24 snapping + 900 random discrete neighbours, Monte Carlo ranking of the 20 best (R 1 %, C +-0.25 pF, pass = peak <= 2 dB, overshoot <= 15 %, settling <= 3 %, DC error <= 0.5 %), an R4 / R5 / R6 trim (+-3 E96 steps) to restore a*b = 1, an R9 / R10 / R3' trim so that **K = 20 ... 21 mV per mA** (the offset adjustment of the N2819A image that is planned for the interface board: the displayed offset then equals the real one [?]), and a final 200-run Monte Carlo for capacitor class B (+-0.1 pF) and class C (+-0.25 pF).
+- Cross-check: each final set is run in LTspice AND ngspice-46 with `probe_offset_design.py verify --set-json joint_<tag>.json` (AC, 100 mV differential step, offset sweep +-1 mA, CMRR, noise); results `verify_*_run.txt`, `verify_*.json`.
+- Not done / interrupted: runs `A22t` / `B22t` (K-window optimisation for R2 = 22 k from scratch) were killed by a tool interruption and are not used; the 22 k rows are the K-matched trims (`A22k`, `B22_final`) of earlier winners (`joint_A22_final.json`, `joint_B22_final.json`).
+
+## A1. Offset capability and input range of the two amplifiers
+
+| Quantity | Variant A (OPA847) | Variant B (LMH6702) |
+|---|---|---|
+| Datasheet output swing into 100 ohm (min) | +-3.2 V (+-3.4 V typ) [V, `doc\OPA847.pdf`] | +-3.3 V (+-3.5 V typ) [V, TI SNOSA03H table 6.5] |
+| Datasheet common-mode input range (min) | +-3.1 V (+-3.3 V typ) [V] | **+-1.9 V** (+-2.2 V typ) [V, SNOSA03H] |
+| Supply | +-5 V as drawn | nominal +-4 ... +-6 V, absolute maximum 6.75 V per rail (VS +-6.75 V) [V]; +-5 V is inside the range |
+| Input bias (typ / max) | -19 uA / -39 uA | non-inverting -6 / -15 uA, inverting -8 / +-30 uA [V] |
+| Input dynamic range of the probe (datasheet swing / (1 + b)) | **+-1.62 V** (22 k row; b = 0.979) | **+-1.19 V** (b = 1.77); the macromodel compresses 1 % at +-1.25 V [V] |
+| DC common-mode range (U1 swing / (1 + a), CMIR) | +-1.58 V | +-1.9 V (CMIR-limited) |
+| Largest DC differential an IDEAL offset could cancel (simulation, V(oprec) forced) | about 1.5 ... 2.0 V | about 2.0 ... 2.2 V |
+| **K_max = R4 b / (1 + b)** (all of the 1 mA into the U1 summing node; input referred) | **504 mV/mA** (22 k set), 337 mV/mA (4k7 set) | **68 mV/mA** (22 k set), 95 mV/mA (4k7 set), 192 mV/mA (wide set) |
+| Practical K at <= 0.5 % DC gain error, analytic (`tradeoff_A_run.txt`, `tradeoff_B_run.txt`; R3 + Zs and R4 kept) | 148 mV/mA at R2 = 22 k, 116 mV/mA at 4k7 - BUT re-tuning only the offset parts breaks the flat response of A (verified: K 53 mV/mA gives 9.4 dB peaking in both simulators), so A needs a full re-optimisation for any wider offset | 47 mV/mA (22 k) / 34 mV/mA (4k7) at 0.36 % error; K = 40 mV/mA verified flat (464 MHz, 0 dB peaking, both simulators); K = 50 mV/mA from the joint optimisation (B-wide below) |
+
+Target range: a useful offset of 1x ... 2x the dynamic range (+-1.2 ... +-3 V) is out of reach (it would need 20 ... 50 mA into the summing node). The realistic target is a trim of +-20 ... +-70 mV input referred, the class of the Keysight differential probes N2819A (+-20 mV) and N2818A (+-95 mV). The primary rows use +-20 mV so that the planned N2819A EEPROM image shows the true value [?].
+
+## A2. Variant A (2 x OPA847) - joint design
+
+Final rows (LTspice, true differential; pad 0.15 pF; ngspice in the last column):
+
+| | A-22k (AutoProbe R2 = 22 k) | A-4k7 (AutoProbe R2 = 4k7) |
+|---|---|---|
+| R1 = R2 | 402 ohm || 2.7 pF | 442 ohm || 3.3 pF |
+| R3' (physical R3) / C3 | 953 ohm || 10 pF | 604 ohm || 4.3 pF |
+| R4 / C4 | 1.02 k || 8.2 pF | 681 ohm || 4.3 pF |
+| R5 | 280 ohm | 392 ohm |
+| R6 / C6 | 274 ohm || 2.0 pF | 383 ohm || 1.6 pF |
+| R7 / C7 | 52.3 ohm || 0.8 pF | 45.3 ohm || 2.0 pF |
+| R9 / R10 / C13 / C16 | 1.27 k / 43.2 / not fitted / 100 nF | 1.82 k / 57.6 / not fitted / 100 nF |
+| AutoProbe R2 / C1 | 22 k / 100 nF (unchanged) | 4.7 k / 100 nF |
+| R3' + (R10 \|\| R9), a, b, a*b | 994.8 ohm, 1.025, 0.979, 1.003 | 659.8 ohm, 1.032, 0.977, 1.008 |
+| -3 dB (LTspice) | **509 MHz** | **463 MHz** |
+| peaking / overshoot / settling / gain at 2 MHz | 0.25 dB / 10.2 % / 1.4 % / -0.28 dB | 0.00 dB / 7.3 % / 1.1 % / +0.33 dB |
+| worst of two tolerance corners | 497 MHz, 0.29 dB, 12.3 % | 447 MHz, 0.00 dB, 9.6 %, gain +0.50 dB |
+| Monte Carlo class C (R 1 %, C +-0.25 pF), f3 5/50/95 %, pass | 393 / 500 / 539 MHz, **90 %** (fails: overshoot up to 17.5 %, peaking up to 0.66 dB) | 355 / 456 / 492 MHz, **98.5 %** (peaking up to 0.48 dB, overshoot 16.8 %) |
+| Monte Carlo class B (C +-0.1 pF) | 486 / 509 / 526 MHz, 100 % | 434 / 464 / 482 MHz, 100 % |
+| ngspice-46 | 469 MHz, **4.4 dB peaking, 28.7 % overshoot, 9 % settling** | 450 MHz, **4.0 dB, 25.4 %, 9.9 %** |
+| K (offset), range at +-1 mA | **20.6 mV/mA, +-20.6 mV** (analytic 20.65; LTspice and ngspice 20.6) | 20.9 mV/mA, +-20.9 mV |
+| DC differential gain error / DC CMRR / DC common-mode gain | 0.034 % / 59.6 dB / 0.0020 | 0.049 % / 50.1 dB / 0.0065 |
+| \|V(pin)\| at +-1 mA / offset path corner | 1.24 V / 641 Hz | 1.34 V / 593 Hz |
+| Zero-offset output (model) / thermal noise of the offset node at the output | -10 mV / 0.41 nV/sqrt(Hz) at 1 MHz | -4 mV / 0.51 nV/sqrt(Hz) |
+
+Files: `joint_A22k.json`, `joint_A47tt.json`, `verify_A22k_run.txt`, `verify_A47tt_run.txt`, `joint_A22k_run.txt`, `joint_A47tt_run.txt`, `joint_A22_final.json` (alternative 22 k set with K = 22.7 mV/mA, class C pass 96.5 %, 519 MHz).
+**Disagreement between the simulators [V]:** the OPA847 model gives a flat response in LTspice but 4 dB peaking, 25 ... 29 % overshoot and 9 ... 10 % settling error in ngspice for BOTH rows (known model / simulator problem, sim README). Variant A is therefore **only LTspice-confirmed**; the coordinator's earlier ~130 MHz robust OPA847 optimum (option-1 offset network fixed, R3 free) is much lower than the 463 ... 509 MHz found here with R3', R9, R10 free and tolerance corners in the objective; the difference is probably the larger search space (R3' up to 1 k with Zs only 43 ... 58 ohm) [?] and it is not confirmed by ngspice. Conclusion for A: usable only if the user accepts the model risk; a wider offset than +-20 mV is not robust (joint run `A22w`: K = 52 mV/mA, 482 MHz, but class C pass only 22 %).
+DC part (the user priority (i)) is solid in both simulators: gain at 1 Hz equals the gain at 2 MHz within 0.04 ... 0.05 % (LTspice) / 0.10 % (ngspice).
+
+## A3. Variant B (2 x LMH6702) - joint design
+
+| | B-22k (R2 = 22 k) | B-4k7 (R2 = 4k7) | B-22k-wide (R2 = 22 k) |
+|---|---|---|---|
+| U1, U2 | LMH6702MF (SOT-23-5) | same | same |
+| R1 = R2 | 53.6 ohm || 0.7 pF | 56.2 ohm (no cap) | 59.0 ohm (no cap) |
+| R3' / C3 | 127 ohm || 2.4 pF | 130 ohm || 3.0 pF | 287 ohm || 3.0 pF |
+| R4 / C4 | 107 ohm || 0.9 pF | 174 ohm || 0.8 pF | 357 ohm (no cap) |
+| R5 | 64.9 ohm | 82.5 ohm | 97.6 ohm |
+| R6 / C6 | 115 ohm || 0.7 pF | 100 ohm (no cap) | 113 ohm || 0.9 pF |
+| R7 / C7 | 93.1 ohm || 1.5 pF | 59.0 ohm || 2.0 pF | 59.0 ohm (no cap) |
+| R9 / R10 / C13 / C16 | 2.55 k / 63.4 / not fitted / 100 nF | 3.57 k / 80.6 / not fitted / 100 nF | 4.12 k / 130 / not fitted / 100 nF |
+| AutoProbe R2 / C1 | 22 k / 100 nF | 4.7 k / 100 nF | 22 k / 100 nF |
+| R3' + Zs, a, b, a*b | 188.9 ohm, 0.567, 1.772, 1.004 | 208.8 ohm, 0.833, 1.212, 1.01 | 413.0 ohm, 0.864, 1.158, 1.001 |
+| -3 dB (LTspice = ngspice) | **529 MHz** | **610 MHz** | **393 MHz** |
+| peaking / overshoot / settling / gain at 2 MHz | 0.00 dB / 3.5 % / 0 % / -0.30 dB | 0.03 dB / 7.7 % / 0 % / +0.12 dB | 0.04 dB / 5.1 % / 0 % / -0.12 dB |
+| worst of two tolerance corners | 522 MHz, 0.00 dB, 3.6 % | 608 MHz, 0.09 dB, 8.5 % | 389 MHz, 0.06 dB, 5.3 % |
+| Monte Carlo class C, f3 5/50/95 %, pass | 487 / 532 / 568 MHz, **100 %** | 601 / 612 / 622 MHz, **100 %** (peak <= 0.2 dB) | 375 / 392 / 410 MHz, **100 %** |
+| Monte Carlo class B | 513 / 529 / 545 MHz, 100 % | 605 / 610 / 617 MHz, 100 % | 386 / 392 / 400 MHz, 100 % |
+| K, range at +-1 mA | **20.4 mV/mA, +-20.4 mV** | 20.6 mV/mA, +-20.6 mV | **50.1 mV/mA, +-50 mV** |
+| DC differential gain error / DC CMRR | 0.13 % / 55.1 dB | 0.11 % / 55.9 dB | 0.19 % / 47.0 dB |
+| \|V(pin)\| at +-1 mA / offset corner | 2.32 V / 342 Hz | 2.07 V / 388 Hz | 3.56 V / 225 Hz |
+| Noise of the offset node at the output (1 MHz) | 0.36 nV/sqrt(Hz) | 0.53 nV/sqrt(Hz) | 0.66 nV/sqrt(Hz) |
+
+Files: `joint_B22_final.json`, `joint_B47t.json`, `joint_B22w.json`, `verify_B22_run.txt`, `verify_B47t_run.txt`, `verify_B22w_run.txt`.
+**Simulator agreement [V]:** LTspice and ngspice-46 give identical AC, step, offset and noise numbers for the LMH6702 model (to the printed digits) - the model converts cleanly. Variant B is the more trustworthy one.
+Compared with the coordinator's earlier hand set (R3 76.8 + 73.8, R4 = R5 = R6 = 150, R1 = R2 = 100, R7 = 49.9, no capacitors: 469 MHz, 4.7 % overshoot) the joint designs reach 529 ... 610 MHz with similar overshoot, at the price of small capacitors (0.7 ... 3 pF) and R4 / R6 values of 100 ... 357 ohm.
+**LMH6702 caveats [V/?]:** (i) the datasheet optimises the part for Rf = 237 ohm and warns that lower values can ring; the 22 k / 4k7 rows use R4 = 107 / 174 ohm and R6 = 115 / 100 ohm, which the typical-curve macromodel does not punish [?] - the real part may peak; the wide row uses R4 = 357 ohm (R6 113 ohm). Measure the step response before trusting it, spare values: R4 / R6 150 ... 237 ohm. (ii) The model's R42 = 80 ohm is the non-inverting setting; stage 1 is non-inverting, stage 2 is a difference stage (the inverting input is used for feedback) [?]. (iii) Output current: 3.3 V into R7 + 50 ohm is far below the 50 mA minimum [V]. (iv) CMIR +-1.9 V min limits the DC common mode to +-1.9 V (A: +-1.58 V by the U1 swing). (v) availability of the SOT-23-5 variant unchecked.
+
+## A4. Which AutoProbe-board row applies, EEPROM, comparison
+
+- **R2 = 22 k (probably soldered, user, 2026-12-18) -> use the 22 k column.** Keep R2 = 22 k, C1 = 100 nF (22 k gives the largest K for a given |V(pin)|, but also the highest voltage swing; with the K = 20 mV/mA designs the pin voltage stays below 2.4 V). R2 = 4k7 costs little: the 4k7 rows reach the same K with R9 / R10 / R3' retuned (A 463 MHz, B 610 MHz); **if the user prefers to change R2, 4k7 (the value already in the PCB / BOM) is the better choice for B (610 MHz, K 20.6) - no reason for any other value.**
+- **EEPROM:** none programmed yet -> program the **N2819A image** (offset adjustment +-20 mV, float 0.02) [?]; K = 20 ... 21 mV/mA in all primary rows matches it. The wide row (B-22k-wide, K 50 mV/mA) shows a value 2.5x too small with that image. Attenuation (10:1 of the type vs gain 1 of the probe): override in the scope channel menu - unknown whether possible (user: probably) [?].
+- **Comparison:**
+
+| | Variant A (OPA847) | Variant B (LMH6702) |
+|---|---|---|
+| -3 dB, 22 k / 4k7 row (LTspice) | 509 / 463 MHz | 529 / 610 MHz |
+| ngspice cross-check | DISAGREES (4 dB peaking, 25 ... 29 % overshoot) | identical |
+| Monte Carlo class C pass | 90 % / 98.5 % | 100 % / 100 % |
+| Offset K (primary) | +-20.6 / +-20.9 mV | +-20.4 / +-20.6 mV |
+| K_max / wider offset | 504 mV/mA ideal, but not robust beyond +-20 mV | 68 ... 192 mV/mA ideal, +-50 mV verified (393 MHz) |
+| Input dynamic range | +-1.62 V | +-1.19 V |
+| DC gain error / CMRR | 0.03 ... 0.05 % / 50 ... 60 dB | 0.11 ... 0.13 % / 55 dB |
+| Parts changed | R1 ... R7, R9, R10 + 6 capacitors, remove C13 | the same + both ICs, 0 ... 7 capacitors |
+| Main risk | model disagreement; stability at noise gain 2 (OPA847 minimum stable gain about 12) | Rf below the datasheet optimum; SOT-23-5 on SOT-23-6 footprint |
+
+Recommendation: **build Variant B first** (simulators agree; larger Monte Carlo margin); keep Variant A as the no-IC-change alternative but expect to tune the capacitors on the bench.
+
+## A5. Open questions (new)
+
+1. Real step / frequency response of both variants (no measurement yet); particularly LMH6702 with Rf < 237 ohm and the OPA847 at noise gain 2.
+2. Does the scope scale the offset by the emulated type (N2819A: +-20 mV per +-1 mA)? A measurement of pin 3 voltage versus displayed offset decides.
+3. Is the pad capacitance (0.15 pF assumed) realistic? It changes the small capacitors (0.7 ... 3 pF) strongly.
+4. If a wider offset (+-50 ... +-70 mV) is wanted: B-22k-wide is verified; the EEPROM image then needs a different offset float (not editable in a recognised type [?]) or the display is simply scaled 2.5x.
+
+# PART II - HISTORY: single-ended OPA847 study (superseded; kept for the offset theory)
 
 ## 1. Summary (read this first)
 
@@ -137,7 +255,7 @@ Why +-20 mV and not +-68 mV: the priority was DC gain within 0.5 % **and** a mat
 
 - `D:\Ansys_proj\diff_probe_sim\probe_offset_design.py` (analytic trade-off, ngspice + LTspice verification, range sweeps, K matching), `probe_offset_stage1_retune.py`, `eeprom_offset_floats.py`, `offset_pcb_check.py`; results: `offset_verify_*.json|png|_run.txt`, `offset_tradeoff*.csv|_run.txt`, `offset_range_*_run.txt`, `retune_D1_run.txt`, `stage1_retune_D1.json`, `eeprom_offset_floats_report.txt`. Copies in `D:\Ansys_proj\KnowledgeBase_sim_tools\scripts\library\spice\diff_probe_opa847_bw\`.
 - New netlist `simulation\ltspice\diff_probe_opa847_offset.cir` (designs 0 / LA / LR1a, true differential drive).
-- `doc\BOM_OFFSET_NETWORK.csv`, `doc\offset_verify_L.png`.
+- `doc\BOM_VARIANT_A_OPA847.csv`, `doc\BOM_VARIANT_B_LMH6702.csv` (current); the earlier `BOM_OFFSET_NETWORK.csv` is archived (`D:\Ansys_proj\_ARCHIVE\2026-12-23_superseded_by_variant_boms\...`); `doc\offset_verify_L.png`.
 
 ## 12. Sources
 

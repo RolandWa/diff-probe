@@ -81,7 +81,7 @@ Example (1130A): 1 mA x 5 kOhm = 5 V on the pin; the probe applies about 2.4 x, 
 ### 2.3 Result of the offset design study (2026-12-18, simulation only, details in `doc\OFFSET_DESIGN.md`)
 
 - The offset network as drawn (R9 99 k / R10 1 k / C13 1 n / C16 100 n) makes the DC gain of the diff-probe **11 ... 12 % lower than the HF gain** (R3 is also the gain resistor of stage 1; ngspice and LTspice agree) and gives only +-4 ... +-14 mV of offset. The offset is limited to K_max = R4 b / (1 + b) = 113 mV per mA (final flat-bandwidth set L) because the 1 mA enters the summing node of U1 whose feedback resistor is R4 = 178 ohm.
-- Recommended (no PCB change): R3 348 -> 274, R9 99 k -> 4.64 k, R10 1 k -> 75.0, **C13 not fitted**; AutoProbe R2 22 k / C1 100 n unchanged: offset +-20 mV (the offset adjustment of the Keysight N2819A), DC gain error 0.04 %, |V(pin)| 3.9 V; emulate the **N2819A** EEPROM image so the displayed offset can match [?]. BOM: `doc\BOM_OFFSET_NETWORK.csv`.
+- Recommended (no PCB change; superseded 2026-12-23 by the joint variant designs): the offset networks now come together with the signal-path values per variant, e.g. Variant B (LMH6702) 22 k row: R3 127, R9 2.55 k, R10 63.4, **C13 not fitted**; AutoProbe R2 22 k / C1 100 n unchanged: offset +-20.4 mV (the offset adjustment of the Keysight N2819A), DC gain error 0.13 %, |V(pin)| 2.3 V; emulate the **N2819A** EEPROM image so the displayed offset can match [?]. BOMs: `doc\BOM_VARIANT_A_OPA847.csv`, `doc\BOM_VARIANT_B_LMH6702.csv`.
 - The interface board carries R2 = 22k in the schematic but 4k7 in the PCB / BOM [O]; with 4k7 use R9 4.32 k, R10 121, R3 232.
 
 ## 3. Oscilloscopes with this interface
@@ -153,11 +153,19 @@ Source: EEVblog "Agilent 1152A Active Probe Auto Probe Interface Mod Board" (`ht
 - The author had dumps of 1156A, 1158A and 1169A and asked for a 1157A dump (a 2.5 GHz probe, the best match for a 1152A); forum member TheSteve posted a 1157A dump (`1157A-US87654321.zip`, serial-numbered file); the author suspected it was a modified 1158A because the bandwidth field was unchanged [O, not verified].
 - Practical consequence for the diff-probe: if the scope should show a sensible offset, choose the emulated probe type (EEPROM dump) so that its default offset/gain floats match the real offset network (R at pin 3 and the divider on the diff-probe board); see `doc\OFFSET_DESIGN.md` when available.
 
+## 5b. Shared hardware for every AutoProbe project (2026-12-23)
+
+The user's AutoProbe hardware is meant to be **reused in other projects** that use the AutoProbe interface (not only the diff-probe):
+- **AutoProbe interface PCB** (`Autoprobe\autoprobe\autoprobe.kicad_*`) with R1 46.4 k (ID), R3 10 k (Rs = 5 V), 24C02 EEPROM (not programmed yet), OFFSET net with R2 + C1.
+- **Plug enclosure v0.5** (`Autoprobe\autoprobe\cad\enclosure_v05\`) incl. the two-cable snap-in bush AP-M-107-B.
+- **Printed cable clip** for the two cables (RF lead dia 2.7 + LiYY dia 3.9): standard part for ALL such projects; compact revision **DP-M-104-B** (user mark-up `cad\Probe_clip_update.png`: shorter, diagonally cut arms), **20 pieces to be printed once**; master files in `Autoprobe\autoprobe\cad\cable_clip\` (created by the enclosure agent) and the reference-design page `Mechanical_Hardware_Database\reference_designs\CABLE_CLIP_TWO_CABLE_AUTOPROBE.md`.
+Index for future work: `D:\Ansys_proj\KnowledgeBase_sim_tools\catalog\AUTOPROBE_HARDWARE.md`.
+
 ## 5. Open points
 
 - Check the real current limit and the resistor value the scope assumes for the emulated probe ID (measure the voltage on pin 3 versus the offset setting, scope-side); also measure how the displayed offset maps to the pin current (assumed: full-scale offset range of the emulated type = +-1 mA) [?].
 - Check which EEPROM image is programmed in the interface board (not recorded), and whether R2 on the built board is 22k (schematic) or 4k7 (PCB / BOM) [O].
-- Offset network: recommendation in `doc\OFFSET_DESIGN.md` / `doc\BOM_OFFSET_NETWORK.csv` (R3 274, R9 4.64 k, R10 75.0, C13 removed, N2819A image); not built, not measured.
+- Offset network: recommendation in `doc\OFFSET_DESIGN.md` (Part I, variants A and B) / `doc\BOM_VARIANT_A_OPA847.csv`, `doc\BOM_VARIANT_B_LMH6702.csv` (C13 removed, N2819A image); not built, not measured.
 - Whether the scope allows overriding the 10:1 attenuation of an emulated type (the diff-probe has gain 1 into 50 ohm) [?].
 - Status of 1153A / 1154A / 1155A / 1159A and the full list of Infiniium models with AutoProbe I [?].
 

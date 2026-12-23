@@ -1,0 +1,84 @@
+* diff_probe_variantB_lmh6702.cir - Variant B: 2 x LMH6702 (SOT-23-5 on the SOT-23-6 footprint), joint design of signal path and AutoProbe offset network
+*
+* PURPOSE  Complete simulation circuit of the diff-probe variant with LMH6702: signal path, AutoProbe offset network and the scope OFFSET current source (pin 3, +-1 mA).
+*          Values from probe_joint_opt.py (joint optimisation of the part set AND the offset network, true differential drive, 0.15 pF pad capacitance on every place).
+* USAGE    LTspice.exe -b <this file> (or open and run). `design` selects the AutoProbe-board row; ONE analysis directive is active, enable another by moving the ';' (end of file):
+*            .ac   true differential response V(outpad) / (V(pad_p) - V(pad_n)), 1 Hz ... 10 GHz  (.meas: g_dc at 1 Hz, g_2m at 2 MHz, f3, gpk)
+*            .tran 100 mV true differential step (pad_p +50 mV, pad_n -50 mV, 100 ps edge): overshoot / settling of V(outpad)
+*            .dc   offset sweep I5 = -1 ... +1 mA (differential input 0): V(outpad), V(pin); input-referred offset = dV(outpad) / dI / gain (1 V/A = 1 mV/mA)
+* PARAMETERS  design: 0 = R2 = 22k, K 20 mV/mA; 1 = R2 = 4k7, K 20 mV/mA; 2 = R2 = 22k, wide offset K 50 mV/mA. padc = pad capacitance across every resistor place [F]; ioff = DC offset current [A].
+* STATUS   2026-12-23, simulation only (LTspice 26, LMH6702); not measured. Model: National / TI LMH6702 macromodel (subckt LMH6702 +IN -IN V+ V- OUT; SOT-23-5, no DIS pin).
+* CHANGES  nothing outside this folder; only writes .raw / .log.
+
+.include ..\..\kicad\LMH6702.MOD
+
+.param design=0 padc=0.15p ioff=0
+.step param design list 0 1 2
+* part values per design (ohm; capacitors in farad, 0 = not fitted); R3 here is the PHYSICAL R3 (R3'): the effective gain resistor is R3' + (R10 || R9)
+.param r1v={if(design==0,53.6,if(design==1,56.2,59))}
+.param r2v={if(design==0,53.6,if(design==1,56.2,59))}
+.param r3v={if(design==0,127,if(design==1,130,287))}
+.param r4v={if(design==0,107,if(design==1,174,357))}
+.param r5v={if(design==0,64.9,if(design==1,82.5,97.6))}
+.param r6v={if(design==0,115,if(design==1,100,113))}
+.param r7v={if(design==0,93.1,if(design==1,59,59))}
+.param r9v={if(design==0,2550,if(design==1,3570,4120))}
+.param r10v={if(design==0,63.4,if(design==1,80.6,130))}
+.param c1v={if(design==0,7e-13,if(design==1,0,0))}
+.param c2v={if(design==0,7e-13,if(design==1,0,0))}
+.param c3v={if(design==0,2.4e-12,if(design==1,3e-12,3e-12))}
+.param c4v={if(design==0,9e-13,if(design==1,8e-13,0))}
+.param c6v={if(design==0,7e-13,if(design==1,0,9e-13))}
+.param c7v={if(design==0,1.5e-12,if(design==1,2e-12,0))}
+.param rpv={if(design==0,22000,if(design==1,4700,22000))}
+
+V3 vp 0 5
+V4 vn 0 -5
+* true differential source: V1 = V(pad_p) - V(pad_n) (AC 1, 100 mV step), V2 = V(pad_n) (AC -0.5, -50 mV step) around 0.1 V DC common mode (as in the optimiser and the KiCad simulation)
+V1 pad_p pad_n 0 PULSE(0 0.1 1n 100p 100p 50n 100n) AC 1
+V2 pad_n 0 PULSE(0.1 0.05 1n 100p 100p 50n 100n) AC -0.5
+* scope OFFSET current source into J3 pin 4 (net pin = /offset); AutoProbe board R2 (RP) and C1 (CPA); diff-probe C16, R9, R10 (C13 not fitted)
+I5 0 pin {ioff}
+RP pin 0 {rpv}
+CPA pin 0 1e-07
+C16 pin 0 1e-07
+R9 pin oprec {r9v}
+R10 oprec 0 {r10v}
+
+* input series resistors R1 / R2 with capacitors C1 / C2 piggy-backed on the same pads (pad capacitance padc is added to every place, also the empty ones)
+R1 pad_p in_p {r1v}
+R2 pad_n in_n {r2v}
+C1 pad_p in_p {c1v+padc}
+C2 pad_n in_n {c2v+padc}
+
+* stage 1 (U1): R3' from the offset node /offset_prec (net oprec) to the inverting input, R4 feedback
+XU1 in_n u1m vp vn u1out LMH6702
+R3 oprec u1m {r3v}
+C3 oprec u1m {c3v+padc}
+R4 u1m u1out {r4v}
+C4 u1m u1out {c4v+padc}
+
+* stage 2 (U2): difference stage, R5 from the U1 output to the inverting input, R6 feedback
+XU2 in_p u2m vp vn out LMH6702
+R5 u1out u2m {r5v}
+C5 u1out u2m {padc}
+R6 u2m out {r6v}
+C6 u2m out {c6v+padc}
+
+* output series resistor R7 and the matched 50 ohm scope input; decoupling (22 uF / 1 uF input filters omitted: ideal +-5 V supplies)
+R7 out outpad {r7v}
+C7 out outpad {c7v+padc}
+R8 outpad 0 50
+C10 vp 0 100n
+C20 vn 0 100n
+
+* ---- analysis (enable exactly one) ----
+.ac dec 100 1 10G
+;.tran 0 12n 0 25p
+;.dc I5 -1m 1m 0.5m
+
+.meas AC g_dc FIND mag(v(outpad)) AT 1
+.meas AC g_2m FIND mag(v(outpad)) AT 2Meg
+.meas AC f3 WHEN mag(v(outpad))=g_2m*0.70795 CROSS=1 TD=2Meg
+.meas AC gpk MAX mag(v(outpad))
+.end

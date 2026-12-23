@@ -174,3 +174,7 @@ positioned together: their saved global coordinates are separate. It is not evid
 The lever ring already has one radial hole, dia 2.0, at Z 8.5 and 319 degrees about the BNC axis (the only void in the ring; `analysis\lever_ring_holes.py`). Dia 2.0 is the **M2.5 tap drill (2.05)**, so the socket is for an
 **M2.5 x 3 DIN 913 set screw, hex 1.3 mm, cone point (TME `B2.5X3/BN24`, catalog `SET-M2.5-3-BN24`)**: the 2.25 mm wall (r 7.5..9.75) makes the tip end 0.49 mm inside the plug nut (r 7.24, datasheet nut dia 14.48). M2 (Conrad 888110 M2x5, TME `B2X3/BN24`) would not have thread engagement in dia 2.0, and M2x5 would be too long.
 Self-tapping into the printed hole [?]. Tighten with the lever turned to about +20 degrees (key path free for -10..+45 degrees); the body pocket blocks the key at -15 degrees and beyond.
+
+## Cable clip (added 2026-12-23)
+
+The two cables (RF lead dia 2.7, LiYY dia 3.9) are bundled outside the enclosure by the printed two-cable clip. The user marked up DP-M-104-A (`diff-probe\cad\Probe_clip_update.png`: shorter, diagonally cut arms for a more compact clip) -> revision DP-M-104-B, **print 20 pieces**; the clip is the standard part for all AutoProbe-interface projects. Master files: `Autoprobe\autoprobe\cad\cable_clip\` (being created), reference design `Mechanical_Hardware_Database\reference_designs\CABLE_CLIP_TWO_CABLE_AUTOPROBE.md`. Index: `KnowledgeBase_sim_tools\catalog\AUTOPROBE_HARDWARE.md`.

@@ -54,27 +54,49 @@ range float 0.02), so the emulated type must match the real offset per mA.
 For this probe the offset current enters the summing node of the first OPA847 stage through
 R3, which is also its gain resistor: with the network as drawn (R9 99k / R10 1k / C13 1n) the
 DC gain is **11 ... 12 % lower than the HF gain** and the offset is only a few mV (simulation,
-both ngspice and LTspice). The recommended change (R3 274, R9 4.64k, R10 75.0, C13 not fitted;
-no PCB change) gives +-20 mV with 0.04 % DC gain error. Sources, derivation, trade-off table,
-BOM and caveats (simulation only): [doc/OFFSET_DESIGN.md](doc/OFFSET_DESIGN.md),
-[doc/BOM_OFFSET_NETWORK.csv](doc/BOM_OFFSET_NETWORK.csv),
+both ngspice and LTspice). The joint designs of the two variants below (R3, R9, R10 re-chosen
+together with the flat-response values, C13 not fitted, no PCB change) give +-20 mV with
+0.03 ... 0.13 % DC gain error. Sources, derivation, trade-off tables, BOMs and caveats
+(simulation only): [doc/OFFSET_DESIGN.md](doc/OFFSET_DESIGN.md),
+[doc/BOM_VARIANT_A_OPA847.csv](doc/BOM_VARIANT_A_OPA847.csv),
+[doc/BOM_VARIANT_B_LMH6702.csv](doc/BOM_VARIANT_B_LMH6702.csv),
 [Autoprobe/AUTOPROBE_INTERFACE_NOTES.md](Autoprobe/AUTOPROBE_INTERFACE_NOTES.md) (section 2).
 
-OPA847 variant: component values for a flat response (simulation only)
-=====================================================================
+Two variants of the flat-response + offset design (simulation only)
+===================================================================
 
-**Correction (2026-12-18, late): the sets below were optimised with the signal on IN_P only**
-(pad_n at AC ground), which leaves the IN_N path (R3, R4, C3, C4) unconstrained. With a true
-differential drive (pad_p +0.5 V, pad_n -0.5 V) the values below are NOT valid: a robust OPA847
-set under true differential drive reaches only about **130 MHz** (flat, Monte Carlo 99-134 MHz);
-the 743 MHz continuous optimum found with differential drive is fragile (every E96/E24 neighbour
-is below 300 MHz). The OPA847 is therefore not a good choice for this circuit. **Recommended: the
-LMH6702 (SOT-23-5 fits the OPA847 SOT-23-6 footprint, V+ on pad 6, DIS pad empty) with
-R3 = 76.8 ohm (R3 + 73.8 ohm offset-node impedance = 150 ohm), R4 = R5 = R6 = 150 ohm, R1 = R2 = 100,
-R7 = 49.9, no capacitors: -3 dB 469 MHz, no peaking, overshoot 4.7 %, gain -0.03 dB, a*b = 0.996
-(LTspice, true differential drive, offset network option 1 of `doc/OFFSET_DESIGN.md`).** List:
-[doc/BOM_LMH6702_swap.csv](doc/BOM_LMH6702_swap.csv). The tables below are kept as the record of the
-single-ended study.
+Both variants were optimised **jointly with the AutoProbe offset network** (R9, R10, R3', C13 not
+fitted, C16 100 nF) with the signal applied TRUE DIFFERENTIALLY (pad_p +0.5 V / pad_n -0.5 V), 0.15 pF
+pad capacitance on every place [?], matched 50 ohm scope, tolerance corners and Monte Carlo (R 1 %,
+C +-0.1 / +-0.25 pF); only existing 0402 pads are used (value changes, a capacitor across a pad, and
+for Variant B the ICs). Full part lists (both boards): [doc/BOM_VARIANT_A_OPA847.csv](doc/BOM_VARIANT_A_OPA847.csv),
+[doc/BOM_VARIANT_B_LMH6702.csv](doc/BOM_VARIANT_B_LMH6702.csv); derivation, tables and caveats:
+[doc/OFFSET_DESIGN.md](doc/OFFSET_DESIGN.md) (Part I); netlists (AC, step, offset sweep):
+[simulation/ltspice/diff_probe_variantA_opa847.cir](simulation/ltspice/diff_probe_variantA_opa847.cir),
+[simulation/ltspice/diff_probe_variantB_lmh6702.cir](simulation/ltspice/diff_probe_variantB_lmh6702.cir).
+
+| | Variant A: 2 x OPA847 (as built) | Variant B: 2 x LMH6702 (SOT-23-5 on the SOT-23-6 pads) |
+|---|---|---|
+| Interface board R2 | 22 k (probably soldered) / 4k7 | 22 k / 4k7 |
+| -3 dB, true differential (LTspice) | 509 / 463 MHz | 529 / 610 MHz (wide offset: 393 MHz) |
+| Peaking / overshoot | 0.25 dB / 10 %; 0 dB / 7 % | 0 dB / 3.5 %; 0.03 dB / 7.7 % |
+| Monte Carlo pass (C +-0.25 pF) | 90 % / 98.5 % | 100 % / 100 % |
+| ngspice-46 cross-check | **disagrees**: 4 dB peaking, 25 ... 29 % overshoot | **identical** to LTspice |
+| Offset trim (input referred) | +-20.6 / +-20.9 mV (N2819A image), DC gain error 0.03 / 0.05 % | +-20.4 / +-20.6 mV; wide option +-50 mV; DC gain error 0.11 ... 0.19 % |
+| Input dynamic range (datasheet) | +-1.62 V | +-1.19 V |
+| Main values (22 k row) | R1 = R2 402 \|\| 2.7 pF, R3 953 \|\| 10 pF, R4 1.02 k \|\| 8.2 pF, R5 280, R6 274 \|\| 2.0 pF, R7 52.3 \|\| 0.8 pF, R9 1.27 k, R10 43.2 | R1 = R2 53.6 \|\| 0.7 pF, R3 127 \|\| 2.4 pF, R4 107 \|\| 0.9 pF, R5 64.9, R6 115 \|\| 0.7 pF, R7 93.1 \|\| 1.5 pF, R9 2.55 k, R10 63.4 |
+| Caveat | only LTspice-confirmed (model disagreement); fragile for wider offsets | datasheet optimum Rf = 237 ohm, the values use 100 ... 357 ohm (macromodel does not ring) [?] |
+
+Recommendation: build Variant B first; Variant A is the alternative without an IC change. Not
+measured. The earlier single-ended study (signal on IN_P only: R3 = 348 ... 724 MHz) is NOT valid
+for a true differential drive and is kept only as the record below.
+
+OPA847 variant: single-ended study (superseded, kept as record)
+===============================================================
+
+**Correction (2026-12-18, late): the sets below were optimised with the signal on IN_P only** (pad_n at AC ground)
+and are NOT valid for the true differential drive; see the variant comparison above for the
+current values.
 
 The OPA847 is a decompensated amplifier (stable from a noise gain of about 12), but this
 differential circuit runs both stages at a noise gain of about 2. With the values as drawn
@@ -82,8 +104,8 @@ differential circuit runs both stages at a noise gain of about 2. With the value
 +22 dB in LTspice) and the step response rings. Using only the existing resistor pads
 (a capacitor may be soldered across a resistor, "two parts in one place"), an optimizer found
 the following set (LTspice-based optimisation with a Monte Carlo robustness ranking, rounded to
-E96 resistors and C0G E24 capacitors, 0402). Full list with quantities:
-[doc/BOM_OPA847_optimal_RC.csv](doc/BOM_OPA847_optimal_RC.csv).
+E96 resistors and C0G E24 capacitors, 0402). The list of that study (`BOM_OPA847_optimal_RC.csv`) is
+archived in `D:\Ansys_proj\_ARCHIVE\2026-12-23_superseded_by_variant_boms\`.
 
 | Ref | Original | Optimal | Capacitor across the resistor |
 |---|---|---|---|
