@@ -1,4 +1,4 @@
-"""make_clip_drawing.py - ISO-style drawing sheet (A3 landscape, frame ISO 5457, title block after ISO 7200, first-angle) and print card of the cable clip DP-M-104-B with the BEFORE / AFTER comparison to DP-M-104-A.
+"""make_clip_drawing.py - ISO-style drawing sheet (A3 landscape, frame ISO 5457, title block after ISO 7200, first-angle) and print card of the cable clip DP-M-104-C with the BEFORE / AFTER comparison to DP-M-104-A.
 
 PURPOSE
     Deliverable of AGENTS.md 8a / KB 17-DRW, 17-PRN for the standard AutoProbe-interface cable clip: plan view at 5:1 of revision A (before), revision B (after) and the overlay (A dashed red over B), dimensions,
@@ -7,7 +7,7 @@ PURPOSE
 USAGE
     cd ...\\diff-probe\\Autoprobe\\autoprobe\\cad\\cable_clip ; python -B cable_clip.py ; python -B make_clip_plate.py ; python -B make_clip_drawing.py
     Needs: cable_clip.py (this folder), out\\calcs.txt, out\\slice_parts.txt, bambu\\slice_report.txt (optional: shows "?" when missing). Python 3.12, numpy, shapely, matplotlib.
-    Output: drawings\\DP-M-104-B_cable_clip.pdf (+ png\\), drawings\\DP-M-104-B_print_card.pdf (+ png\\). Exit 0.
+    Output: drawings\\DP-M-104-C_cable_clip.pdf (+ png\\), drawings\\DP-M-104-C_print_card.pdf (+ png\\). Exit 0.
     Example: python -B make_clip_drawing.py  -> prints the two file names.
 
 CONSTANTS
@@ -17,6 +17,7 @@ CONSTANTS
 STATUS
     2026-12-23 generated from the model (dimensions are model values), checked by viewing the PNG. Changes state: writes drawings\\ only.
 """
+import math
 import os
 import sys
 import textwrap
@@ -124,54 +125,50 @@ def save(sh, name):
 
 
 def sheet_clip():
-    prof_b, units = cc.clip_profile()
-    prof_a, _ = cc.clip_profile(legacy=True)
-    bb, ba = prof_b.bounds, prof_a.bounds
-    sh = Sheet("DP-M-104-B", "AutoProbe cable clip (two cables) - BEFORE / AFTER", "5:1")
+    prof_c, units = cc.clip_profile()
+    prof_a, prof_b = cc.profile_A(), cc.profile_B()
+    bc, bb, ba = prof_c.bounds, prof_b.bounds, prof_a.bounds
+    sh = Sheet("DP-M-104-C", "AutoProbe cable clip (two cables), curls - BEFORE / AFTER", "5:1", rev="C")
     ax = sh.ax
-    top = 250.0
-    # three plan views side by side (x origin so that the ring-1 centre sits at the given paper x)
-    pos = {"A": 45.0, "B": 140.0, "O": 250.0}
-    org = {k: (v, top - (ba[3] * SCALE if k == "A" else ba[3] * SCALE)) for k, v in pos.items()}
-    ax.text(pos["A"] - 18, top + 14, "BEFORE: DP-M-104-A, 22.70 x 11.80", fontsize=7, weight="bold")
-    ax.text(pos["B"] - 18, top + 14, "AFTER: DP-M-104-B, %.2f x %.2f" % (bb[3] - bb[1], bb[2] - bb[0]), fontsize=7, weight="bold")
-    ax.text(pos["O"] - 18, top + 14, "OVERLAY: A (red dashed) over B", fontsize=7, weight="bold", color="#b71c1c")
-    draw_geom(ax, prof_a, org["A"], hatch="////")
-    draw_geom(ax, prof_b, org["B"], hatch="////")
-    draw_geom(ax, prof_b, org["O"], hatch="////", lw=0.6)
-    draw_geom(ax, prof_a, org["O"], lw=0.9, ec="#d32f2f", ls="--")
-    for k in ("A", "B"):
-        for cx, rb, d, s, m in units:
-            draw_geom(ax, Point(cx, 0).buffer(d / 2, 48), org[k], lw=0.5, ls="--", ec="#aa5500")
-    # dimensions B
-    o = org["B"]
-    dim_v(ax, bb[1], bb[3], bb[0], "%.2f" % (bb[3] - bb[1]), o, off=-8)
-    dim_h(ax, bb[0], bb[2], bb[3], "%.2f" % (bb[2] - bb[0]), o, off=4)
-    for cx, rb, d, s, m in units:
-        dim_h(ax, cx - rb, cx + rb, 0.0, "bore %.1f" % (2 * rb), o, off=-2 if s > 0 else 2, fs=5.8)
+    top = 262.0
+    pos = {"A": 50.0, "B": 112.0, "C": 215.0}
+    org = {"A": (pos["A"], top - ba[3] * SCALE), "B": (pos["B"], top - bb[3] * SCALE), "C": (pos["C"], top - 5.0 * SCALE)}
+    ax.text(pos["A"] - 18, top + 12, "A (DP-M-104-A) 22.70 x 11.80", fontsize=6.8, weight="bold")
+    ax.text(pos["B"] - 18, top + 12, "B (DP-M-104-B) 14.80 x 11.80", fontsize=6.8, weight="bold")
+    ax.text(pos["C"] - 20, top + 12, "AFTER: C (DP-M-104-C) %.2f x %.2f" % (bc[2] - bc[0], bc[3] - bc[1]), fontsize=8, weight="bold", color="#1b5e20")
+    draw_geom(ax, prof_a, org["A"], hatch="////", lw=0.6)
+    draw_geom(ax, prof_b, org["B"], hatch="////", lw=0.6)
+    draw_geom(ax, prof_c, org["C"], hatch="////", lw=0.9)
+    o = org["C"]
+    for cx, rb, d, phi in units:
+        draw_geom(ax, Point(cx, 0).buffer(d / 2, 48), o, lw=0.5, ls="--", ec="#aa5500")
+        ax.annotate("", xy=(o[0] + (cx + math.cos(math.radians(phi)) * (rb + 4.0)) * SCALE, o[1] + math.sin(math.radians(phi)) * (rb + 4.0) * SCALE),
+                    xytext=(o[0] + (cx + math.cos(math.radians(phi)) * (rb + 0.8)) * SCALE, o[1] + math.sin(math.radians(phi)) * (rb + 0.8) * SCALE), arrowprops=dict(arrowstyle="<-", lw=0.8, color="#1565c0"))
+        dim_h(ax, cx - rb, cx + rb, 0.0, "bore %.1f" % (2 * rb), o, off=-1, fs=5.8)
     g = cc.tip_geometry()
-    ax.text(o[0] + 8 * SCALE, o[1] + 6.3 * SCALE, "RF ring: end line %.1f deg\nlong tip %.1f, stub tip %.1f\nlip %.2f" % (g[0]["slope_deg"], cc.LONG_TIP, cc.SHORT_TIP, cc.LIP), fontsize=5.8, va="bottom")
-    ax.text(o[0] + 6.0 * SCALE, o[1] - 6.2 * SCALE, "LiYY ring: end line %.1f deg" % g[1]["slope_deg"], fontsize=5.8, va="top")
-    ax.text(o[0] - 3.2 * SCALE, o[1] + 0.5 * SCALE, "ring 1: RF lead dia %.1f" % cc.RF_D, fontsize=5.5, rotation=90, va="bottom")
-    ax.text(o[0] + 9.0 * SCALE, o[1] - 0.2 * SCALE, "ring 2: LiYY dia %.1f" % cc.CABLE_D, fontsize=5.5, rotation=90, va="top")
+    dim_h(ax, bc[0], bc[2], bc[3], "%.2f" % (bc[2] - bc[0]), o, off=4)
+    dim_v(ax, bc[1], bc[3], bc[0], "%.2f" % (bc[3] - bc[1]), o, off=-8)
+    ax.text(o[0] - 3.6 * SCALE, o[1] - 5.2 * SCALE, "RF curl: slit %.2f at the bore, wrap %.0f deg, entry to the lower left (225 deg)" % (g[0]["slit"], g[0]["wrap"]), fontsize=5.8)
+    ax.text(o[0] + 1.5 * SCALE, o[1] + 5.4 * SCALE, "LiYY curl: slit %.2f at the bore, wrap %.0f deg, entry to the upper right (45 deg)" % (g[1]["slit"], g[1]["wrap"]), fontsize=5.8)
+    ax.text(o[0] - 3.6 * SCALE, o[1] - 6.6 * SCALE, "blue arrows = cable entry directions; brown dashed = cable outlines (2.7 / 3.9)", fontsize=5.6, color="#1565c0")
     dim_v(ax, ba[1], ba[3], ba[0], "22.70", org["A"], off=-8)
-    # text blocks
+    dim_v(ax, bb[1], bb[3], bb[0], "14.80", org["B"], off=-8)
     calc = read(os.path.join("out", "calcs.txt")).splitlines()
-    pick = [x.strip() for x in calc if "ring RF" in x and "frequent" in x] + [x.strip() for x in calc if "ring LiYY" in x and "frequent" in x]
-    note(ax, BIND + 6, 118, "INTERPRETATION OF THE RED MARKS (user picture Probe_clip_update.png, cad of the diff-probe project): the long straight ARMS are cut down along the slanted red lines: on the RF ring (left, arms up) the line rises from the left (outer) side to the right (inner side, facing the LiYY ring), on the LiYY ring (right, arms down) the line runs from the lower inner side up to the outer side. "
-         "Read as: each ring keeps ONE long arm on the inner side and a SHORT STUB on the outer side; the end face is the straight diagonal line (38 / 33 deg). The user's line ends almost flush with the ring on the stub side (stub about 1 mm above the ring); a stub of %.1f mm above the ring was kept so that the slot stays a real slot." % g[0]["stub_above_ring"], width=125, fs=6.2)
-    note(ax, BIND + 6, 88, "ARM / FORCES (hand calculation, snapfit_sim, PETG, arms in the layer plane; out\\calcs.txt): long arm a = %.1f mm (was 7.2), strain %.2f %% (limit 1.00 %% frequent), force %.1f N, insertion about 11 N, release about 28 N per cable [calc, ?]. "
-         "The stub is rigid, so ALL interference (lip %.2f, was 0.15 per arm = 0.30) sits on the long arm: with the arm this short a 0.30 interference would give 2.0 %% strain (fails frequent). Shorter arms: tip 6.0 -> 1.15 %% FAIL, tip 5.0 -> 1.9 %% FAIL (calcs table): 14.8 mm is the shortest that meets the frequent class; the user's red line (about 12 mm total) is NOT reachable without losing the snap [?]. "
-         "Ring wall 1.6, width 8.0, bore = cable + 0.2, slot = cable + %.2f - %.2f." % (g[0]["a_long"], 0.68, 5.4, cc.LIP, cc.STUB_CLEAR, cc.LIP), width=125, fs=6.2)
-    note(ax, 232, 112, "USE: standard printed clip for ALL projects with the AutoProbe interface (RF lead RG-174 dia 2.7 + HELU LiYY 4x0.14 dia 3.9). Press the RF lead into the left ring from the +y side and the LiYY into the right ring from the -y side (the long arms spring open, the stub stays). "
-         "Reusable (class frequent). Print standing on the plan profile (8 mm tall), 20 per plate (print card DP-M-104-B_print_card.pdf). Master files: ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\ (cable_clip.py, README.md, MANIFEST.md). %s" % GENERAL_TOL, width=82, fs=6.4)
-    note(ax, 232, 82, "DIMENSIONS: ring 1 bore %.2f, outer R%.2f; ring 2 bore %.2f, outer R%.2f; ring centre distance %.2f; wall %.1f; width along the cables %.1f; long tip %.1f, short tip %.1f above the ring centre line (outer corners); lead-in chamfer on the stub corner %.1f x 45 deg; revision A: 22.70 x 11.80, arms 8.0, slot = cable - 0.30."
-         % (g[0]["bore"], g[0]["ro"], g[1]["bore"], g[1]["ro"], units[1][0], cc.CLIP_WALL, cc.CLIP_H, cc.LONG_TIP, cc.SHORT_TIP, cc.LEAD_IN), width=82, fs=6.4)
-    save(sh, "DP-M-104-B_cable_clip")
-
+    pick = [x.strip() for x in calc if "peak INSERTION" in x]
+    note(ax, BIND + 6, 140, "INTERPRETATION OF THE USER'S RED PROPOSAL (picture cad\\Cable_clip-conception.png, red outlines + hatching drawn on the STL of revision B in STL Inspector): the two tall flat plates / long straight arms of revision B are REMOVED. Each of the two rings becomes a compact, rounded, hook-like C-curl: "
+         "the ring wall continues around the cable (wrap %.0f / %.0f deg, more than 180 deg) and ends in a short rounded hook lip; between the lip and the ring body there is a narrow entry slit (narrower than the cable) through which the cable snaps in. "
+         "The left (RF) curl opens to the lower left, the right (LiYY) curl to the upper right (the two red swooshes), the rings stay joined side by side over the shared wall: an interlocking S pair, no long arms. The slit is a radial V wedge (funnel), the lip noses are rounded R%.1f (no thin tips)." % (g[0]["wrap"], g[1]["wrap"], cc.R_LIP), width=122, fs=6.0)
+    note(ax, BIND + 6, 100, "CLASS ONCE (user: the clip is put on the cables at most twice -> max 3 assemblies, strain limit 2.0 %% in the layer plane, design factor %.1f on the strain). Interference RF %.2f / LiYY %.2f (the largest values below the limit: strain %.2f %% / %.2f %% after the factor). "
+         "Forces (curved-beam model, E %.0f MPa, mu %.2f [?]): peak insertion %s; peak release (retention) about the same: the cable pulled out radially through the slit. Allowables stated in out\\calcs.txt. Printed lying on the plan profile (8 mm tall), the curls bend in the layer plane, no support."
+         % (cc.DESIGN_FACTOR, cc.INTERFERENCE_BY_D[cc.RF_D], cc.INTERFERENCE_BY_D[cc.CABLE_D], 1.88, 1.88, cc.E_PETG, cc.MU, "; ".join(x.split("peak INSERTION force")[1].split(" (")[0].strip() for x in pick)), width=122, fs=6.0)
+    note(ax, 232, 150, "USE: standard printed clip for ALL projects with the AutoProbe interface (RF lead RG-174 dia 2.7 + HELU LiYY 4x0.14 dia 3.9). Press the RF lead into the left curl from the lower left and the LiYY into the right curl from the upper right along the blue arrows; the lips spring open and snap back. "
+         "Put on at most twice (class once). Master files: ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\ (cable_clip.py, README.md, MANIFEST.md), print card DP-M-104-C_print_card.pdf. %s" % GENERAL_TOL, width=82, fs=6.4)
+    note(ax, 232, 112, "DIMENSIONS: ring 1 bore %.2f, outer R%.2f, centre x 0; ring 2 bore %.2f, outer R%.2f, centre x %.2f; wall %.1f (shared wall 1.6); width along the cables %.1f; clip %.2f x %.2f x %.2f; lip radius R%.1f; slit at the narrowest point RF %.2f, LiYY %.2f. Revision B: 14.80 x 11.80 x 8; revision A: 22.70 x 11.80 x 8."
+         % (g[0]["bore"], g[0]["ro"], g[1]["bore"], g[1]["ro"], units[1][0], cc.CLIP_WALL, cc.CLIP_H, bc[2] - bc[0], bc[3] - bc[1], cc.CLIP_H, cc.R_LIP, g[0]["slit"], g[1]["slit"]), width=82, fs=6.4)
+    save(sh, "DP-M-104-C_cable_clip")
 
 def sheet_card():
-    sh = Sheet("DP-M-104-B-PC", "Print card - cable clip DP-M-104-B", "n/a")
+    sh = Sheet("DP-M-104-C-PC", "Print card - cable clip DP-M-104-C", "n/a", rev="C")
     ax = sh.ax
     sl = read(os.path.join("out", "slice_parts.txt"))
     rep = read(os.path.join("bambu", "slice_report.txt"))
@@ -181,18 +178,18 @@ def sheet_card():
     t1, m1, s1 = f(sl, "time=", "filament"), f(sl, "filament=", " g"), f(sl, "SUPPORT blocks=", " ")
     tp, mp, sp = f(rep, "time=", "filament"), f(rep, "filament=", " g"), f(rep, "support-blocks=", " ")
     ax.add_patch(plt.Rectangle((BIND + 10, 120), 200, 150, fill=False, lw=0.9))
-    ax.text(BIND + 14, 262, "PRINT CARD  DP-M-104-B cable clip (AutoProbe interface cables)", fontsize=10, weight="bold")
-    txt = ("Quantity: 20 per batch plate (3MF bambu\\Clips_x20_H2D_PETG.3mf); one clip is 11.80 x 14.80 x 8.00 mm\nMaterial / colour: PETG, white (Bambu PETG Basic)\nPrinter / nozzle: Bambu Lab H2D, 0.4 mm standard\n"
+    ax.text(BIND + 14, 262, "PRINT CARD  DP-M-104-C cable clip (AutoProbe interface cables)", fontsize=10, weight="bold")
+    txt = ("Quantity: 20 per batch plate (3MF bambu\\Clips_x20_H2D_PETG.3mf); one clip is 11.47 x 7.10 x 8.00 mm\nMaterial / colour: PETG, white (Bambu PETG Basic)\nPrinter / nozzle: Bambu Lab H2D, 0.4 mm standard\n"
            "Process: user template '0.20mm Standard @BBL H2D - Lukasz' (layer 0.20 mm; walls, top/bottom and infill as in the template [?: read them in Studio]); tree support, threshold 30 deg\n"
-           "Orientation: lying flat ON ITS PLAN PROFILE (the 8 mm width is the print height, arms bend in the layer plane); no support\nSlicer result, one clip: time %s, filament %s g, support blocks %s\n"
-           "Slicer result, plate of 20: time %s, filament %s g, support blocks %s (all 20 fit ONE plate: 2 rows of 10 at 8 mm gaps; fits a 256 x 256 mm bed as well)\nBrim: none planned\n"
-           "Post-processing: none; if the slot is fused shut, open it with a knife blade; test the first clip on the real RF lead and LiYY (bore 2.9 / 4.1)\nHardware: none\nTolerance: %s\nUse: reference design page Mechanical_Hardware_Database\\reference_designs\\CABLE_CLIP_TWO_CABLE_AUTOPROBE.md"
+           "Orientation: lying flat ON ITS PLAN PROFILE (the 8 mm width is the print height, the curls bend in the layer plane); no support\nSlicer result, one clip: time %s, filament %s g, support blocks %s\n"
+           "Slicer result, plate of 20: time %s, filament %s g, support blocks %s (all 20 fit ONE plate: rows at 8 mm gaps; fits a 256 x 256 mm bed as well)\nBrim: none planned\n"
+           "Post-processing: none; if the slot is fused shut, open it with a knife blade; test the first clip on the real RF lead and LiYY (bore 2.9 / 4.1); the clip is put on at most twice (class once)\nHardware: none\nTolerance: %s\nUse: reference design page Mechanical_Hardware_Database\\reference_designs\\CABLE_CLIP_TWO_CABLE_AUTOPROBE.md"
            % (t1, m1, s1, tp, mp, sp, GENERAL_TOL))
     ax.text(BIND + 14, 252, "\n".join(textwrap.fill(p, 105) for p in txt.split("\n")), fontsize=7, va="top", linespacing=1.55)
     m = cc.clip_profile()[0]
     draw_geom(ax, m, (BIND + 110, 152), scale=3.0, fc="#eeeeee")
     ax.text(BIND + 135, 126, "plan 3:1 (as printed, lying on the bed)", fontsize=6)
-    save(sh, "DP-M-104-B_print_card")
+    save(sh, "DP-M-104-C_print_card")
 
 
 if __name__ == "__main__":

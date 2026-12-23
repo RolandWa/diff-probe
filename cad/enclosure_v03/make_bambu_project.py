@@ -4,7 +4,7 @@ PURPOSE
     Puts the print-orientation STL files of out\\print\\ on two plates of one project, with the user's own H2D / PETG / support settings, then slices the
     project headless with Bambu Studio to prove it opens, slices (return code 0) and to report time, filament and support blocks per plate.
     Plate 1 "Fit coupons (print first)": rear slot coupon DP-M-106-D, snap coupon (tray slab + cap slab), stem fit coupon DP-M-109-D.
-    Plate 3 "Cable clips x20": 20 pieces of the shared AutoProbe-interface cable clip DP-M-104-B (master: ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\), flat on their plan profile, no support (all 20 fit one plate, 2 rows of 10).
+    Plate 3 "Cable clips x20": 20 pieces of the shared AutoProbe-interface cable clip DP-M-104-C (master: ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\), flat on their plan profile, no support (all 20 fit one plate, rows at 8 mm gaps).
     Plate 2 "Enclosure": tray DP-M-101-D with the printed stem (INCLINED underside on the bed, tilted by the wedge angle; supports under the flat rear bottom and the stem) and cap DP-M-102-D (label face down), one row (tray 63.5 + cap 49.4 mm).
 
 USAGE
@@ -54,7 +54,7 @@ ROW_WIDTH = 200.0              # mm usable row width before wrapping (tray 63.5 
 PLATES = {
     1: ("Fit coupons (print first)", [("DP-M-106-D_rear_slot_coupon", 1), ("DP-M-107-D_snap_coupon_tray", 1), ("DP-M-108-D_snap_coupon_cap", 1), ("DP-M-109-D_stem_fit_coupon", 1)]),
     2: ("Enclosure tray (with the stem) and cap", [("DP-M-101-D_tray", 1), ("DP-M-102-D_cap", 1)]),
-    3: ("Cable clips x20 (DP-M-104-B, shared AutoProbe-interface clip)", [("DP-M-104-B_cable_clip", 20)]),
+    3: ("Cable clips x20 (DP-M-104-C, shared AutoProbe-interface clip)", [("DP-M-104-C_cable_clip", 20)]),
 }
 
 PLATE_COLS = 2                 # plates per row in Studio's grid = ceil(sqrt(number of plates)) (3 plates -> 2 columns, plate 3 starts the second row) [?]

@@ -1,18 +1,18 @@
-"""make_clip_plate.py - ready-to-print Bambu Studio project (3MF) with a batch plate of N cable clips DP-M-104-B for the user's H2D / white PETG, sliced headless to prove it opens and to report time / mass / supports.
+"""make_clip_plate.py - ready-to-print Bambu Studio project (3MF) with a batch plate of N cable clips DP-M-104-C for the user's H2D / white PETG, sliced headless to prove it opens and to report time / mass / supports.
 
 PURPOSE
-    Prints the standard AutoProbe-interface cable clip in a batch (default 20 pieces) flat on their plan profile (arms bend in the layer plane, no support), all on ONE plate, with the user's own H2D / PETG / support settings
+    Prints the standard AutoProbe-interface cable clip in a batch (default 20 pieces) flat on their plan profile (the curls bend in the layer plane, no support), all on ONE plate, with the user's own H2D / PETG / support settings
     taken from a template project (Metadata/project_settings.config). The generator is a trimmed copy of make_bambu_project.py of the diff-probe enclosure v03 (verified there).
 
 USAGE
-    cd ...\\diff-probe\\Autoprobe\\autoprobe\\cad\\cable_clip ; python -B cable_clip.py   (writes out\\DP-M-104-B_cable_clip.stl first)
+    cd ...\\diff-probe\\Autoprobe\\autoprobe\\cad\\cable_clip ; python -B cable_clip.py   (writes out\\DP-M-104-C_cable_clip.stl first)
     python -B make_clip_plate.py [--copies 20] [--no-slice]
     Environment: Python 3.12, numpy, trimesh; Bambu Studio 2.9.x (BAMBU_STUDIO_EXE); template project TEMPLATE_3MF.
     Output: bambu\\Clips_x20_H2D_PETG.3mf, bambu\\plate_1.gcode (check slice, not for sending), bambu\\slice_report.txt. Exit 0 when the slice returned 0.
     Example: python -B make_clip_plate.py --copies 20   -> "plate 1 (...): time=... filament=... g ... support-blocks=0", exit 0.
 
 PARAMETERS / CONSTANTS
-    STL_NAME       out\\DP-M-104-B_cable_clip.stl (print orientation: standing on the plan profile, 8 mm tall).
+    STL_NAME       out\\DP-M-104-C_cable_clip.stl (print orientation: lying flat on the plan profile, 8 mm tall).
     COPIES         number of clips on the plate (default 20; the layout is a row layout, ROW_WIDTH 200 mm -> 10 per row at 11.8 + 8 mm gaps; 20 clips occupy about 2 rows x 200 mm x 2 x 14.8 mm, well inside 256 x 256 mm).
     TEMPLATE_3MF   user project with the H2D / PETG / process / support settings (see bambu_slice_stl.py of the Mechanical_Hardware_Database).
     BED, STRIDE_X, GAP, ROW_WIDTH   as in make_bambu_project.py (BED 350 x 320 assumed for the H2D [?]; the plate also fits 256 x 256).
@@ -43,7 +43,7 @@ GAP = 8.0                      # mm between parts on a plate
 ROW_WIDTH = 200.0              # mm usable row width before wrapping (tray 63.5 + cap 49.4 + gap fit one row; the plate also fits a 256 x 256 mm bed [?])
 
 COPIES = 20                   # number of clips on the plate (command line --copies overrides)
-PLATES = {1: ("Cable clips DP-M-104-B x %d (AutoProbe interface cables)" % COPIES, [("DP-M-104-B_cable_clip", COPIES)])}
+PLATES = {1: ("Cable clips DP-M-104-C x %d (AutoProbe interface cables)" % COPIES, [("DP-M-104-C_cable_clip", COPIES)])}
 
 NS = ('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
       'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"')
@@ -108,12 +108,12 @@ def build():
         nf = len(mesh.faces)
         settings.append('  <object id="%d">\n   <metadata key="name" value="%s"/>\n   <metadata key="extruder" value="1"/>\n   <metadata face_count="%d"/>\n'
                         '   <part id="%d" subtype="normal_part" uuid="%s">\n    <metadata key="name" value="%s"/>\n    <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
-                        '    <metadata key="source_file" value="Clips_DP-M-104-B"/>\n    <mesh_stat face_count="%d" edges_fixed="0" degenerate_facets="0" facets_removed="0" '
+                        '    <metadata key="source_file" value="Clips_DP-M-104-C"/>\n    <mesh_stat face_count="%d" edges_fixed="0" degenerate_facets="0" facets_removed="0" '
                         'facets_reversed="0" backwards_edges="0"/>\n   </part>\n  </object>' % (outer, name, nf, idx, uuid.uuid4(), name, nf))
         plate_insts.setdefault(plate, []).append((outer, 1000 + idx))
     model = ['<?xml version="1.0" encoding="UTF-8"?>', '<model unit="millimeter" xml:lang="en-US" %s>' % NS,
              ' <metadata name="Application">BambuStudio-02.09.02.65</metadata>', ' <metadata name="BambuStudio:3mfVersion">1</metadata>',
-             ' <metadata name="Title">cable clips DP-M-104-B (H2D, white PETG)</metadata>', ' <resources>'] + resources + [' </resources>',
+             ' <metadata name="Title">cable clips DP-M-104-C (H2D, white PETG)</metadata>', ' <resources>'] + resources + [' </resources>',
              ' <build p:UUID="%s">' % uuid.uuid4()] + build_items + [' </build>', '</model>']
     files["3D/3dmodel.model"] = "\n".join(model)
     plates_xml = []
@@ -196,6 +196,6 @@ def slice_check():
 if __name__ == "__main__":
     if "--copies" in sys.argv:
         COPIES = int(sys.argv[sys.argv.index("--copies") + 1])
-        PLATES = {1: ("Cable clips DP-M-104-B x %d (AutoProbe interface cables)" % COPIES, [("DP-M-104-B_cable_clip", COPIES)])}
+        PLATES = {1: ("Cable clips DP-M-104-C x %d (AutoProbe interface cables)" % COPIES, [("DP-M-104-C_cable_clip", COPIES)])}
     build()
     sys.exit(0 if "--no-slice" in sys.argv else (0 if slice_check() == 0 else 1))

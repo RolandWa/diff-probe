@@ -57,7 +57,7 @@
   "DP-M-107-D_snap_coupon_tray": "NO SUPPORT",
   "DP-M-108-D_snap_coupon_cap": "CHECK",
   "DP-M-109-D_stem_fit_coupon": "NO SUPPORT",
-  "DP-M-104-B_cable_clip": "NO SUPPORT"
+  "DP-M-104-C_cable_clip": "NO SUPPORT"
  },
  "thin_ok": {
   "DP-M-101-D_tray": true,
@@ -66,7 +66,7 @@
   "DP-M-107-D_snap_coupon_tray": true,
   "DP-M-108-D_snap_coupon_cap": true,
   "DP-M-109-D_stem_fit_coupon": true,
-  "DP-M-104-B_cable_clip": true
+  "DP-M-104-C_cable_clip": true
  },
  "pillar_spots": [
   [

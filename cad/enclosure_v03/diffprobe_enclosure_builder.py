@@ -10,7 +10,7 @@ PURPOSE
         +x PCB stop blocks, front wing blocks + PCB slit, open front below the board, printed STEM (dia 8, lying, 16 mm).
       * CAP: plate with the sticker recess, curved shell tongues (6) with hooks, front wall behind the resistors, rear tab that closes the slot above the SMA neck, 4 PCB hold-down pillars.
       * REV D (2026-12-23 12:40): the underside is an inclined flat plane (DUT plane) anchored at the nose-tip bottom edge; its slope is computed from every B-side part (wedge_slope(): 0.334 = 18.45 deg, bound by C5 / C21 / the LED);\n        behind x 152.85 the flat rear bottom (z -11.0) stays above the plane; sloped floor 1.6 perpendicular; front block under the board removed; stem dia 8 x 10 mm (user answer); tongues 3 per side, width 7, from x 144.\n      * LiYY strain relief: NO bush. The 4-wire cable lies in the rear slot saddle (4.4 wide below the step), a cable tie around the jacket inside the wall is the anchor (tie ring is wider than the slot).
-      * Cable clip DP-M-104-B (SHARED standard part, master in ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\, compact diagonal-arm revision of DP-M-104-A): bundles RF lead + LiYY outside; imported, not redesigned here.
+      * Cable clip DP-M-104-C (SHARED standard part, master in ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\, compact rounded two-curl revision C of DP-M-104-A/B; snap class once): bundles RF lead + LiYY outside; imported, not redesigned here.
       * Coupons (plate 1): rear slot coupon, snap slabs, stem fit coupon; check models (PCB, keep-outs, J3 header and plug, SMA jack, the lead's SMA plug + sleeve, LED, cables, 8 mm wrench).
     Then: seated overlaps, assembly-sequence sweeps (assembly_sweep.py), LED line-of-sight rays, overhang screening, thin-feature gate (thin_feature_check.py) -> out\\checks.txt / checks.json.
 
@@ -44,7 +44,7 @@ from shapely.ops import unary_union
 sys.path.insert(0, r"D:\Ansys_proj\Mechanical_Hardware_Database\scripts")
 import assembly_sweep as asw  # noqa: E402
 import mech_cad_lib as mc  # noqa: E402
-sys.path.insert(0, r"C:\Users\RWache\OneDrive - Rockwell Automation, Inc\Simulation tools\kicad_proj\diff-probe\Autoprobe\autoprobe\cad\cable_clip")   # shared master clip generator (DP-M-104-B)
+sys.path.insert(0, r"C:\Users\RWache\OneDrive - Rockwell Automation, Inc\Simulation tools\kicad_proj\diff-probe\Autoprobe\autoprobe\cad\cable_clip")   # shared master clip generator (DP-M-104-C)
 import cable_clip as cclip  # noqa: E402
 import printability_check as pc  # noqa: E402
 import thin_feature_check as tf  # noqa: E402
@@ -165,7 +165,7 @@ STEM_TIP_X = X_RO - 2.0 + STEM_ROOT_L + STEM_L   # x of the stem tip (X_RO + 13.
 
 # ---- wrench / clip / snaps / label ----
 WRENCH_R, WRENCH_ARM_T, WRENCH_THICK = 7.3, 2.9, 3.5   # 8 mm open-end wrench: head r 7.3, arm 2.9, thickness 3.5 (ASSUME [?])
-# cable clip DP-M-104-B: all clip constants live in the shared master generator cable_clip.py (imported as cclip)
+# cable clip DP-M-104-C: all clip constants live in the shared master generator cable_clip.py (imported as cclip)
 TONGUES = tuple((s, cx, 7.0) for s in (+1, -1) for cx in (147.5, 158.0, 168.5))   # curved shell tongues (side, centre x, width): 3 per side; the first starts at x 144 where the sloped underside is below the skirt edge z -7.0
 SLIT_W = 0.8              # slit between tongues (rule: >= 0.8)
 SLIT_Y0 = HW - RC_TOP     # 9.35: the slits start where the top arc starts (the plate stays whole); the tongue = skirt + quarter arc, root at the plate
@@ -555,7 +555,7 @@ def build_coupon_stem():
 
 
 def clip_profile(flexed=False):
-    """Cable clip DP-M-104-B: profile and units from the SHARED master generator cable_clip.py (Autoprobe\\autoprobe\\cad\\cable_clip); (shapely geometry, [(cx, rb, d, s, m_long)])."""
+    """Cable clip DP-M-104-C: profile and units from the SHARED master generator cable_clip.py (Autoprobe\\autoprobe\\cad\\cable_clip); (shapely geometry, [(cx, rb, d, phi_deg)])."""
     return cclip.clip_profile(flexed)
 
 

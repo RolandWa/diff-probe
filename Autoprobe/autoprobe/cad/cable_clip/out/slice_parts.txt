@@ -1,1 +1,1 @@
-DP-M-104-B_cable_clip        rc=0 Success.  time=8m 32s; total estimated time: 13m 53s  filament=0.52 g  layers=40  SUPPORT blocks=0  overhang-wall=0  bridge=0  floating-shell=0  bbox=[11.8, 14.8, 8.0]
+DP-M-104-C_cable_clip        rc=0 Success.  time=5m 50s; total estimated time: 11m 11s  filament=0.32 g  layers=40  SUPPORT blocks=0  overhang-wall=0  bridge=0  floating-shell=0  bbox=[11.5, 7.1, 8.0]

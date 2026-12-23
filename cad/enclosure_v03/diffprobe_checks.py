@@ -42,7 +42,7 @@ import thin_feature_check as tf
 
 TOL_SEATED = 0.5
 SWEEP_STEP = 1.0
-GATED = ("DP-M-101-D_tray", "DP-M-102-D_cap", "DP-M-104-B_cable_clip", "DP-M-106-D_rear_slot_coupon", "DP-M-107-D_snap_coupon_tray", "DP-M-108-D_snap_coupon_cap", "DP-M-109-D_stem_fit_coupon")
+GATED = ("DP-M-101-D_tray", "DP-M-102-D_cap", "DP-M-104-C_cable_clip", "DP-M-106-D_rear_slot_coupon", "DP-M-107-D_snap_coupon_tray", "DP-M-108-D_snap_coupon_cap", "DP-M-109-D_stem_fit_coupon")
 PCBSET = ["ref_pcb", "ref_comp_top", "ref_comp_bot", "ref_j3", "ref_led", "ref_j1", "ref_sma"]
 CARRIED = PCBSET + ["ref_plug", "wires", "jacket", "ref_tie"]      # everything that is lowered with the PCB assembly (J3 plug mated, cores, LiYY jacket)
 
@@ -107,20 +107,28 @@ def j3_slide_info(B, P, say):
     return worst
 
 
-def clip_sweeps(B, P):
-    """Cable insertion into the flexed clip DP-M-104-B (shared master geometry): the RF cable (slot towards +y) and the 4-wire cable (slot towards -y) are pushed through their slots with the long arm flexed
-    (the short stub is rigid); cables are cylinders along z."""
+def clip_checks(B, P, say):
+    """Cable snap-in into the flexed clip DP-M-104-C (shared master geometry, rev C curls): each cable (cylinder along z, RF dia 2.7 / LiYY dia 3.9) is moved from the seated pose out through the
+    entry slit along the slit axis (the removal path; the insertion path is the same line reversed) with the curl lips flexed. Seated overlap in the relaxed clip must be < cc.TOL_SEATED; a negative
+    control (RELAXED clip, same path) must FAIL. Tolerance cc.SWEEP_TOL (0.05 mm3): the assembly_sweep default 0.3 mm3 is larger than the interference lens (about 0.2 mm3). Returns ok."""
     cc = B.cclip
     prof, units = B.clip_profile()
-    out = []
-    for i, (cx, rb, d, s, m) in enumerate(units):
-        cab = trimesh.creation.cylinder(radius=d / 2.0, height=cc.CLIP_H + 6.0, sections=48)
-        cab.apply_translation([cx, 0.0, cc.CLIP_H / 2.0])
+    ok = True
+    for i, (cx, rb, d, phi) in enumerate(units):
+        cab = cc._cable_mesh(cx, d)
         P["clip_cable%d" % i] = cab
-        L = cc.LONG_TIP + d / 2.0 + 3.0
-        out.append(dict(name="C%d cable dia %.1f pushed through the slot of the flexed clip" % (i + 2, d), moving=["clip_cable%d" % i], fixed=["clip_f"], direction=[0, -s, 0],
-                        offsets=asw.offsets(-L, 0, 0.5), note="long arm flexed (lip moved out), stub rigid (rigid sweep); relaxed clip: seated overlap tested in cable_clip.py"))
-    return out
+        v = asw.overlap_volume(P["clip"], cab)
+        say("  C%d cable dia %.1f seated in the relaxed clip: overlap %.3f mm3" % (i + 2, d, v))
+        ok &= v < cc.TOL_SEATED
+        ax = [math.cos(math.radians(phi)), math.sin(math.radians(phi)), 0.0]
+        L = rb + cc.CLIP_WALL + d / 2.0 + 2.0
+        step = dict(name="C%d cable dia %.1f through the entry slit of the FLEXED clip (path along %.0f deg)" % (i + 2, d, phi), moving=["clip_cable%d" % i], fixed=["clip_f"], direction=ax, offsets=asw.offsets(0, L, 0.5))
+        ok &= asw.run_sequence([step], P, say=say, tol=cc.SWEEP_TOL)
+        neg = dict(step, name="NEG C%d relaxed clip" % (i + 2), fixed=["clip"])
+        blocked = not asw.check_step(neg, P, tol=cc.SWEEP_TOL)["ok"]
+        say("  negative control (the RELAXED clip must block the %.1f cable): %s" % (d, "FAILS as it must" if blocked else "PASSES - SWEEP NOT SENSITIVE"))
+        ok &= blocked
+    return ok
 
 def led_rays(B, P, say):
     """Rays from the LED emitting face to the plane 0.5 mm in front of the wings (the beam leaves through the open front below the board), against tray, cap, PCB, B-side parts, header."""
@@ -179,7 +187,7 @@ def print_orientations(B, P):
     out["DP-M-107-D_snap_coupon_tray"] = (tilt(P["snap_tray"]), "slab of the real tray (wall, lower body, groove), inclined underside on the bed")
     out["DP-M-108-D_snap_coupon_cap"] = (flip(P["snap_cap"]), "slab of the real cap (plate, top arc, skirt, one curved tongue with hook)")
     out["DP-M-109-D_stem_fit_coupon"] = (lay(P["coupon_stem"]), "pegs lying along the bed, 7.8 / 7.9 / 8.0 / 8.1, lower arc flat")
-    out["DP-M-104-B_cable_clip"] = (lay(P["clip"]), "standing 8 mm tall on its plan profile: arms bend in the layer plane, no support (shared part, master cable_clip.py)")
+    out["DP-M-104-C_cable_clip"] = (lay(P["clip"]), "lying flat on its plan profile, 8 mm tall: the curls bend in the layer plane, no support (shared part, master cable_clip.py)")
     return out
 
 
@@ -305,7 +313,8 @@ def run_checks(B, args, say, P, spots):
         ok &= asw.run_sequence(sweep_steps(B, P), P, say=say)
         ok &= asw.run_sequence(sweep_steps(B, P, with_plug=True), P, say=say)
         st = dict(name="C1 snap coupon: cap slab (flexed) lowered onto the tray slab", moving=["snap_cap_f"], fixed=["snap_tray"], direction=[0, 0, -1], offsets=asw.offsets(-30, 0, SWEEP_STEP))
-        ok &= asw.run_sequence([st] + clip_sweeps(B, P), P, say=say)
+        ok &= asw.run_sequence([st], P, say=say)
+        ok &= clip_checks(B, P, say)
         # negative controls: (a) a cap with RELAXED hooks must fail A2; (b) a jack scaled x 1.25 must fail A1 (neck 6.7 > slot 5.85)
         Pn = dict(P)
         neg1 = [s for s in sweep_steps(B, Pn, relaxed_cap=True) if s["name"].startswith("A2")]

@@ -27,21 +27,25 @@
     bending of the web as a cantilever from the lower body (lever 1.0 mm): 2.4 MPa across the layers (allowable 15 [?]) margin 6.3; bearing on the shoulder 0.66 MPa; limit force 63 N total
   rear stop blocks (+x, insertion into the adapter): 2 blocks 3.75 thick (merged with the 2.0 wall) x 4.95 wide x 8.8 high, F 20 N total = 10 N per block at the board edge (lever 8.0 mm above the floor): bending 6.9 MPa across the layers (allowable 15 [?]) margin 2.2
   holding down / sideways: 4 cap pillars dia 2.4 press the board on the two ledges (1.6 mm wide, both sides); the slit (0.15 above and below the board) and the side gaps (0.30) limit play; no screw, no glue.
-=== cable clip DP-M-104-B: arm calculation (PETG, arms printed standing on the plan profile: bending in the layer plane, layers_ok True) ===
-  constants: wall 1.6, width 8.0, lip 0.10 into the cable path (all interference on the ONE long arm), long tip 7.4, short tip 2.8, lead-in 1.0, root y 0.81
-  ring RF   cable 2.7: end line 38.2 deg, stub 2.2 above the ring, arm a = 5.96 mm: frequent strain 0.68 % (limit 1.00 %, ratio 0.68), force 5.4 N, insertion 11.2 N, release 28.6 N, verdict OK
-  ring RF   cable 2.7: end line 38.2 deg, stub 2.2 above the ring, arm a = 5.96 mm: once     strain 0.68 % (limit 2.00 %, ratio 0.34), force 5.4 N, insertion 11.2 N, release 28.6 N, verdict OK
-  ring LiYY cable 3.9: end line 33.1 deg, stub 2.2 above the ring, arm a = 6.07 mm: frequent strain 0.65 % (limit 1.00 %, ratio 0.65), force 5.1 N, insertion 10.7 N, release 27.1 N, verdict OK
-  ring LiYY cable 3.9: end line 33.1 deg, stub 2.2 above the ring, arm a = 6.07 mm: once     strain 0.65 % (limit 2.00 %, ratio 0.33), force 5.1 N, insertion 10.7 N, release 27.1 N, verdict OK
-  CLASS: frequent (about 200+ cycles). Revision A for comparison: two straight arms a = 7.2 mm each sharing 0.30 -> 0.56 % strain; this revision shortens the arm and halves the interference.
-  tip height trade-off (ring 1, wall 1.6, interference 0.10): outer tip / arm a / strain / insertion force
-    tip 5.0: a 3.56  strain 1.89 %  insertion 52.8 N  verdict FAIL (strain)
-    tip 6.0: a 4.56  strain 1.15 %  insertion 25.1 N  verdict FAIL (strain)
-    tip 7.0: a 5.56  strain 0.78 %  insertion 13.9 N  verdict OK
-    tip 7.4: a 5.96  strain 0.68 %  insertion 11.2 N  verdict OK   <-- chosen
-    tip 8.0: a 6.56  strain 0.56 %  insertion 8.4 N  verdict OK
-    tip 9.0: a 7.56  strain 0.42 %  insertion 5.5 N  verdict OK
-  strength of the rings: wall 1.6 x width 8; a 20 N pull on a cable loads the ring wall in tension: 0.8 MPa (allowable 20 [?])
+=== cable clip DP-M-104-C: curl calculation, class `once` (applied at most twice; max 3 assemblies), PETG, bending in the layer plane (clip lies flat on the bed) ===
+  constants: wall 1.6, width 8.0, interference RF 0.13 / LiYY 0.20 (slit = cable - interference), lip radius 0.6, E 1400 MPa, G 500 MPa, mu 0.35, strain limit 2.0 % (once, in-plane), design factor 1.5, assembly <= 30 N, retention >= 5 N
+  curl RF   cable 2.7: bore 2.90, slit at the bore 2.57 (half angle 49.8 deg, wrap 260 deg), opening needed 0.13 (both lips), compliance 0.0105 mm/N (arms 135.2 / 45.2 deg), force per lip 12.3 N
+      right arm: moment 45.5 N.mm, inner-fibre stress 17.5 MPa, strain 1.25 % x 1.5 = 1.88 % (limit 2.0 %): OK
+      left  arm: moment 20.2 N.mm, inner-fibre stress 7.8 MPa, strain 0.56 % x 1.5 = 0.83 % (limit 2.0 %): OK
+      peak INSERTION force 9.5 N (limit 30 N, snapfit_sim once limit 60 N): OK;  peak RELEASE (retention, cable pulled out through the slit) 9.5 N (>= 5 N required, once limit 100 N): OK
+      pull load: a 20 N radial pull on the cable loads the wall in tension: 0.8 MPa (allowable 20 MPa along the layers [?]); axial pull of the cable along its length: friction only, NOT calculable [?]
+  curl LiYY cable 3.9: bore 4.10, slit at the bore 3.70 (half angle 54.5 deg, wrap 251 deg), opening needed 0.20 (both lips), compliance 0.0185 mm/N (arms 130.5 / 40.5 deg), force per lip 10.8 N
+      right arm: moment 48.7 N.mm, inner-fibre stress 17.5 MPa, strain 1.25 % x 1.5 = 1.88 % (limit 2.0 %): OK
+      left  arm: moment 20.5 N.mm, inner-fibre stress 7.4 MPa, strain 0.53 % x 1.5 = 0.79 % (limit 2.0 %): OK
+      peak INSERTION force 8.5 N (limit 30 N, snapfit_sim once limit 60 N): OK;  peak RELEASE (retention, cable pulled out through the slit) 8.5 N (>= 5 N required, once limit 100 N): OK
+      pull load: a 20 N radial pull on the cable loads the wall in tension: 0.8 MPa (allowable 20 MPa along the layers [?]); axial pull of the cable along its length: friction only, NOT calculable [?]
+  interference trade-off (ring RF / LiYY: strain x factor, insertion, release):
+    interference 0.10: RF 1.47 % 7 N 7 N | LiYY 0.98 % 4 N 4 N
+    interference 0.14: RF 2.03 % 10 N 10 N | LiYY 1.35 % 6 N 6 N   <-- (RF chosen 0.13: 1.9 %)
+    interference 0.20: RF 2.82 % 15 N 15 N | LiYY 1.88 % 8 N 8 N   <-- LiYY chosen
+    interference 0.30: RF 4.07 % 22 N 22 N | LiYY 2.71 % 13 N 13 N
+    interference 0.40: RF 5.27 % 29 N 29 N | LiYY 3.49 % 17 N 17 N
+  comparison: revision A two straight arms (a 7.2) 0.30 interference 0.56 % strain class frequent; revision B one long arm (a 6.0) 0.10 interference 0.68 %, insertion 11 N, release 28 N class frequent (retention then lower by the small lip).
 === 5b. tilted underside (v03-D): probe lying on the DUT, angle 18.45 deg ===
   gravity component along the incline (nose-down side): 0.093 N for 30 g (taped probe: negligible; the wings are the -x stop, 0.10 gap) [?]
   floor: 1.6 perpendicular (vertical 1.69) parallel to the plane from the cavity front x 131.70, flat floor top z -9.00 behind x 151.9; PCB ledges start at x 129.73 where they are 1.60 thick; wing blocks x 128.35..129.75 stand 7.0 high on the plane
@@ -56,5 +60,5 @@
   - rear stop blocks 3.75 x 8.8                                    geometric: thin check on the tray               load: section 4 (insertion force)
   - printed stem dia 8, root cone, wall + stop block 3.75          geometric: thin check on the tray               load: section 3 (root, shear, wall bending)
   - floor under the tie pocket 1.5                                 geometric: thin check on the tray               load: section 2 (no load)
-  - cable clip DP-M-104-B long arm 1.6 x 8 (shared)                geometric: thin check on the clip               load: section 5 (strain, shared master calc)
+  - cable clip DP-M-104-C curls, wall 1.6 x 8 (shared)             geometric: thin check on the clip               load: section 5 (strain, shared master calc)
 RESULT: PASS

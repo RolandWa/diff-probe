@@ -1,10 +1,11 @@
-profile B: 14.80 (long, y) x 11.80 (wide, x) mm, y -7.40 .. 7.40, x -3.05 .. 8.75; revision A 22.70 x 11.80
-mesh: watertight True, single solid True, volume 417 mm3, extents [11.8, 14.8, 8.0]
-cable 2.7 at rest in the relaxed clip: overlap 0.000 mm3 (bore 2.90, clearance 0.10 per side)
-  PASS  cable dia 2.7 pushed through the slot of the flexed clip (from +y)  [25 positions, max overlap 0.00 mm3]
-cable 3.9 at rest in the relaxed clip: overlap 0.000 mm3 (bore 4.10, clearance 0.10 per side)
-  PASS  cable dia 3.9 pushed through the slot of the flexed clip (from -y)  [26 positions, max overlap 0.00 mm3]
-negative control (relaxed clip must block the cable): FAILS as it must
-PASS DP-M-104-B_cable_clip      pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
+profile C: 11.47 (x, long) x 7.10 (y, wide) x 8.00 (z) mm, x -2.92 .. 8.55, y -3.65 .. 3.45; revision B 11.80 x 14.80, revision A 11.80 x 22.70
+mesh: watertight True, single solid True, volume 248 mm3, extents [11.47, 7.1, 8.0]; flexed model: slit opening rotation per arm {2.7: 8.0, 3.9: 8.0} deg
+cable 2.7 seated in the relaxed curl: overlap 0.000 mm3 (bore 2.90, clearance 0.10 per side, wrap 260 deg)
+  PASS  cable dia 2.7 pushed in along the slit axis (225 deg) into the flexed curl  [14 positions, max overlap 0.00 mm3]
+negative control (the relaxed curl must block the 2.7 cable): FAILS as it must
+cable 3.9 seated in the relaxed curl: overlap 0.000 mm3 (bore 4.10, clearance 0.10 per side, wrap 251 deg)
+  PASS  cable dia 3.9 pushed in along the slit axis (45 deg) into the flexed curl  [17 positions, max overlap 0.00 mm3]
+negative control (the relaxed curl must block the 3.9 cable): FAILS as it must
+PASS DP-M-104-C_cable_clip      pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
 thin-feature gate: PASS
 RESULT: PASS

@@ -1,4 +1,4 @@
 slice of all plates: rc=0 Success.
 plate 1 (Fit coupons (print first)): time=19m 6s; total estimated time: 24m 27s filament=4.80 g layers=58 support-blocks=0 floating-shell=58 overhang-wall=6 bridge=2
 plate 2 (Enclosure tray (with the stem) and cap): time=55m 43s; total estimated time: 1h 1m 4s filament=13.28 g layers=113 support-blocks=199 floating-shell=17 overhang-wall=87 bridge=2
-plate 3 (Cable clips x20 (DP-M-104-B, shared AutoProbe-interface clip)): time=36m 46s; total estimated time: 42m 7s filament=9.90 g layers=40 support-blocks=0 floating-shell=0 overhang-wall=0 bridge=0
+plate 3 (Cable clips x20 (DP-M-104-C, shared AutoProbe-interface clip)): time=24m 30s; total estimated time: 29m 51s filament=5.79 g layers=40 support-blocks=0 floating-shell=0 overhang-wall=0 bridge=0
