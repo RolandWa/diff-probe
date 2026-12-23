@@ -9,6 +9,7 @@ USAGE
       sec_Zm5p6.png / sec_Z0_rear.png   plan sections z = -5.6 (back cavity, LiYY) and z = 0 (SMA axis, rear)
       sec_X150.png / sec_X176.png / sec_X181.png / sec_X186.png   cross-sections: x = 150 (rounded section, tongue), x = 176.8 (rear wall: slot, neck, LiYY), x = 181 (nut + wrench), x = 186 (stem)
       iso_*.png                3D views (top, front, rear, back, open without cap, exploded, cut)
+      cap_top_marks.png / cap_top_marks_plan.png   cap top, front part, with the raised IN + / IN - marks (oblique and plan view)
     Constants: dpi 105 and figure sizes are display choices only; LIGHT is the light direction of the flat shading. Read-only except the PNGs. Status: scratch visualisation, checked by viewing the PNGs.
 """
 import os
@@ -38,6 +39,11 @@ parts = {"tray": (L("tray"), "#e8e8e8"), "cap": (L("cap"), "#d6e4f0"),
          "smaplug": (L("ref_smaplug"), "#9090c0"), "wrench": (L("ref_wrench"), "#5577aa"), "j1": (L("ref_j1"), "#ffd54f")}
 for _k in ("smaplug", "jacket"):      # cables are long: cut at x = 215 for display only
     parts[_k] = (parts[_k][0].slice_plane([215.0, 0, 0], [-1, 0, 0], cap=True), parts[_k][1])
+# the raised marks (faces above z 4.6 in front of the sticker recess) get their own colour for the cap-top renders (display only; faces of the real cap mesh)
+_cap = parts["cap"][0]
+_fc = _cap.triangles_center
+_sel = (_fc[:, 2] > 4.6) & (_fc[:, 0] < 139.5) & (np.abs(_fc[:, 1]) < 4.6)
+parts["marks"] = (trimesh.Trimesh(_cap.vertices, _cap.faces[_sel], process=False), "#d2691e")
 ALL = ["tray", "cap", "pcb", "ctop", "cbot", "j3", "plug", "led", "sma", "jacket", "wires", "smaplug", "j1"]
 
 
@@ -136,4 +142,6 @@ iso("iso_exploded.png", ["tray", "cap", "pcb", "ctop", "cbot", "j3", "plug", "le
     shift={"cap": [0, 0, 30], "pcb": [0, 0, 14], "ctop": [0, 0, 14], "cbot": [0, 0, 14], "j3": [0, 0, 14], "plug": [0, 0, 14], "led": [0, 0, 14], "sma": [0, 0, 14], "j1": [0, 0, 14], "wires": [0, 0, 14], "jacket": [0, 0, 14],
            "smaplug": [20, 0, 14]}, size=(14, 8))
 iso("iso_cut_Y0.png", ALL, 25, -50, "Assembly cut at y = 0 (the -y half is shown)", clip=([0, 0, 0], [0, 1, 0]), size=(14, 7))
+iso("cap_top_marks.png", ["cap", "pcb", "j1", "marks"], 62, -90, "Cap top, front part (x 126 .. 150): raised marks IN + (y +, Pad_P side) and IN - (y -, Pad_N side), 0.6 mm high, behind the exposed J1 nose; sticker recess at x 140 .. 172", xr=(126, 150), size=(13, 6))
+iso("cap_top_marks_plan.png", ["cap", "pcb", "j1", "marks"], 90, -90, "Cap top, plan view (x right, y up): IN + over the Pad_P side (y +1.27 pad), IN - over the Pad_N side (y -1.27 pad)", xr=(126, 150), size=(13, 7))
 print(sorted(os.listdir(png)))

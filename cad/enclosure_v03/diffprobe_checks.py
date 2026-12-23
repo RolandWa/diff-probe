@@ -182,7 +182,7 @@ def print_orientations(B, P):
         return lay(m)
 
     out["DP-M-101-D_tray"] = (tilt(P["tray"]), "INCLINED UNDERSIDE (DUT plane, theta %.2f deg) on the bed: the nose end is at the bed, the rear rises (supports under the flat rear bottom and the stem expected); walls, wings, rear block tilted by theta; hook grooves with 45 degree roofs" % B.THETA_DEG)
-    out["DP-M-102-D_cap"] = (flip(P["cap"]), "label face down (smooth plate on the bed), top arcs / skirts / tongues / front wall up, hooks at the top end with 45 degree undersides")
+    out["DP-M-102-D_cap"] = (flip(P["cap"]), "label face down: the raised IN + / IN - marks (0.6) touch the bed and the label face floats 0.6 above it on thin supports (top-up would need 267 blocks, 8 g); top arcs / skirts / tongues / front wall up, hooks at the top end with 45 degree undersides")
     out["DP-M-106-D_rear_slot_coupon"] = (lay(P["coupon_slot"]), "flat; real rear wall slot profile 2.0 thick")
     out["DP-M-107-D_snap_coupon_tray"] = (tilt(P["snap_tray"]), "slab of the real tray (wall, lower body, groove), inclined underside on the bed")
     out["DP-M-108-D_snap_coupon_cap"] = (flip(P["snap_cap"]), "slab of the real cap (plate, top arc, skirt, one curved tongue with hook)")
@@ -288,6 +288,54 @@ def wedge_audit(B, P, say):
     return ok
 
 
+def marks_audit(B, P, spots, say):
+    """Raised IN + / IN - marks on the cap top (user 2026-12-24): (1) each mark lies on its own pad side (y sign of Pad_P / Pad_N from the PCB), (2) stroke width >= 0.8 (erosion test), height measured by ray casting on the real cap mesh
+    (letters top z = Z_TOP + MARK_H, plate beside them z = Z_TOP), (3) clearances: front edge X_FC, sticker recess, snap tongue slits and hooks, hold-down pillars (plan distance), outline inset; Returns ok."""
+    from shapely.geometry import Point as SPoint
+    from shapely.ops import unary_union
+    ok = True
+    marks = B.mark_polygons()
+    lab = sbox_label(B)
+    slits = [B.sbox(min(cx + sx * w / 2, cx + sx * w / 2 + sx * B.SLIT_W), (B.SLIT_Y0 if s > 0 else -B.HW - 1), max(cx + sx * w / 2, cx + sx * w / 2 + sx * B.SLIT_W), (B.HW + 1 if s > 0 else -B.SLIT_Y0))
+             for s, cx, w in B.TONGUES for sx in (-1, 1)]
+    keep_out = {"sticker recess": lab, "snap slits": unary_union(slits), "pillars": unary_union([SPoint(x, y).buffer(B.PILLAR_D / 2) for x, y in spots])}
+    inter = trimesh.ray.ray_triangle.RayMeshIntersector(P["cap"])
+    for key, (poly, boxes) in marks.items():
+        side = 1 if key == "IN+" else -1
+        pad_y = B.PAD_P_Y if key == "IN+" else B.PAD_N_Y
+        x0, y0, x1, y1 = poly.bounds
+        own = (y0 * side > 0) and (pad_y * side > 0)
+        comps = list(poly.geoms) if poly.geom_type == "MultiPolygon" else [poly]
+        stroke_ok = all(not c.buffer(-(B.MARK_STROKE / 2 - 0.01)).is_empty for c in comps)
+        # height: rays down from z 10 at the centre of each stroke component
+        zs = []
+        for c in comps:
+            p = c.representative_point()
+            loc, _, _ = inter.intersects_location([[p.x, p.y, 10.0]], [[0, 0, -1]], multiple_hits=False)
+            zs.append(float(loc[0][2]) if len(loc) else float("nan"))
+        base, _, _ = inter.intersects_location([[(x0 + x1) / 2, (y0 + y1) / 2 + side * 2.0, 10.0]], [[0, 0, -1]], multiple_hits=False)
+        z_plate = float(base[0][2]) if len(base) else float("nan")
+        h_ok = all(abs(z - (B.Z_TOP + B.MARK_H)) < 0.01 for z in zs) and abs(z_plate - B.Z_TOP) < 0.01
+        clear = {n: poly.distance(g) for n, g in keep_out.items()}
+        front = x0 - B.X_FC
+        c_ok = all(d >= 1.0 for d in clear.values()) and front >= 1.0
+        say("  mark %s: x %.2f .. %.2f, y %.2f .. %.2f (height %.1f, centre y %+.2f; pad %s at y %+.2f), letters I x %.2f..%.2f, N x %.2f..%.2f, sign x %.2f..%.2f; own side %s; stroke >= %.1f %s; top z %s (plate %.2f, mark height %.2f) %s; "
+            "clearance front edge %.2f, %s %s" % (key, x0, x1, y0, y1, y1 - y0, (y0 + y1) / 2, "P" if side > 0 else "N", pad_y, boxes["I"][0], boxes["I"][2], boxes["N"][0], boxes["N"][2], boxes["sign"][0], boxes["sign"][2],
+                                                  "OK" if own else "WRONG SIDE", B.MARK_STROKE, "OK" if stroke_ok else "TOO THIN", ["%.3f" % z for z in zs], z_plate, B.MARK_H, "OK" if h_ok else "HEIGHT WRONG",
+                                                  front, ", ".join("%s %.2f" % kv for kv in clear.items()), "OK" if c_ok else "TOO CLOSE"))
+        ok &= own and stroke_ok and h_ok and c_ok
+    a, b = marks["IN+"][0].bounds, marks["IN-"][0].bounds
+    gap = a[1] - b[3]
+    say("  gap between the two marks %.2f mm; embossed outward only (the cap top face is not cut); cap height with marks z %.2f (label face %.2f, +%.1f)" % (gap, B.Z_TOP + B.MARK_H, B.Z_TOP, B.MARK_H))
+    ok &= gap >= 1.0
+    return ok
+
+
+def sbox_label(B):
+    """Sticker recess outline in plan (rounded rectangle, as in build_cap)."""
+    return B.sbox(B.LABEL_X0 + B.LABEL_R, -B.LABEL_W / 2 + B.LABEL_R, B.LABEL_X0 + B.LABEL_L - B.LABEL_R, B.LABEL_W / 2 - B.LABEL_R).buffer(B.LABEL_R, quad_segs=12)
+
+
 def run_checks(B, args, say, P, spots):
     ok = True
     sl = B.bx(141.5, 153.2, 7.0, B.HW + 1, B.Z_BOT - 1, B.Z_TOP + 1)   # x 141.5 .. 153.2: one whole tongue (144 .. 151 + slits) and 1.4 .. 1.7 mm of the strips on both sides (a cut closer than 1.2 mm to a slit leaves a thin sliver)
@@ -302,6 +350,8 @@ def run_checks(B, args, say, P, spots):
     say("--- 1b. tilted underside: DUT plane, floor, flat face, heights above the DUT (wedge angle %.2f deg, slope %.4f, vertical floor %.2f) ---" % (B.THETA_DEG, B.M_SLOPE, B.TV))
     say("  binding B-side parts (required slope, part, x0, bottom z): %s" % "; ".join("%.3f %s x %.2f z %.2f" % (r[0], r[1], r[2], r[3]) for r in B.M_REQ[:5]))
     ok &= wedge_audit(B, P, say)
+    say("--- 1c. raised IN + / IN - marks on the cap top ---")
+    ok &= marks_audit(B, P, spots, say)
     say("--- 2. seated overlaps in the assembly pose (mm3), must be < %.1f ---" % TOL_SEATED)
     o, res = seated_overlaps(P, say)
     ok &= o

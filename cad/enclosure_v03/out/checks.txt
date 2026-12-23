@@ -3,7 +3,7 @@ FRONT: R1 pads x 128.506..130.066 (KiCad Y 96.380..97.020), R2 pads x 128.506..1
 FRONT faces: wings x 128.35 (R pad front edge 128.506), centre face x 130.37 (clearance 0.30 to the R pad rear edge 130.066), cavity front x 131.70; exposed PCB area 30.8 mm2, nose exposed 3.67 mm (wings) / 5.69 mm (centre)
 hold-down pillar spots (x, y): [(141.0, 7.5), (141.0, -7.5), (162.25, 7.5), (164.0, -7.5)]
 tray           watertight=True solids=1 size=[62.4, 28.7, 15.6] volume=6101mm3
-cap            watertight=True solids=1 size=[49.4, 28.7, 11.6] volume=3161mm3
+cap            watertight=True solids=1 size=[49.4, 28.7, 12.2] volume=3174mm3
 coupon_slot    watertight=True solids=1 size=[24.0, 16.0, 2.0] volume=619mm3
 coupon_stem    watertight=True solids=1 size=[13.0, 52.0, 9.0] volume=3207mm3
 clip           watertight=True solids=1 size=[11.5, 7.1, 8.0] volume=248mm3
@@ -46,6 +46,10 @@ snap_cap       watertight=True solids=1 size=[11.7, 7.4, 11.6] volume=261mm3
   DUT frame: housing (tray + cap incl. the stem) highest point 22.63 mm above the DUT plane, length along the plane 64.1 mm (s 1.5 .. 65.6)
   DUT frame: lead SMA plug + sleeve       lowest point 14.08 mm above the DUT plane (cable / plug direction rises at 18.5 deg)
   DUT frame: LiYY jacket (to x 217.75)    lowest point 8.35 mm above the DUT plane (cable / plug direction rises at 18.5 deg)
+--- 1c. raised IN + / IN - marks on the cap top ---
+  mark IN+: x 131.70 .. 138.80, y 1.00 .. 4.00 (height 3.0, centre y +2.50; pad P at y +1.27), letters I x 131.70..132.50, N x 133.10..135.90, sign x 136.60..138.80; own side OK; stroke >= 0.8 OK; top z ['5.150', '5.150', '5.150'] (plate 4.55, mark height 0.60) OK; clearance front edge 1.33, sticker recess 1.20, snap slits 7.69, pillars 3.66 OK
+  mark IN-: x 131.70 .. 138.80, y -4.00 .. -1.00 (height 3.0, centre y -2.50; pad N at y -1.27), letters I x 131.70..132.50, N x 133.10..135.90, sign x 136.60..138.80; own side OK; stroke >= 0.8 OK; top z ['5.150', '5.150', '5.150'] (plate 4.55, mark height 0.60) OK; clearance front edge 1.33, sticker recess 1.20, snap slits 7.81, pillars 3.90 OK
+  gap between the two marks 2.00 mm; embossed outward only (the cap top face is not cut); cap height with marks z 5.15 (label face 4.55, +0.6)
 --- 2. seated overlaps in the assembly pose (mm3), must be < 0.5 ---
   all other pairs below 0.05 mm3 (49 pairs checked)
   snap coupon tray x cap (relaxed hooks in the grooves): 0.00 mm3
@@ -81,18 +85,10 @@ PASS  C3 cable dia 3.9 through the entry slit of the FLEXED clip (path along 45 
   WARN DP-M-101-D_tray            thinner than 1.2 mm: 0.8 mm3, about 1.00 mm thick, X 137.9..139.6  Y 12.5..14.0  Z 0.2..0.8
   WARN DP-M-101-D_tray            thinner than 1.2 mm: 0.5 mm3, about 0.69 mm thick, X 166.2..169.2  Y 13.0..13.4  Z 10.9..20.0
 PASS DP-M-101-D_tray            pitch 0.12 mm: 2 unprintable cluster(s), 0 >= 3.0 mm3; 3 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
-  print/DP-M-102-D_cap.stl  size [49.4, 28.7, 11.6]  [label face down (smooth plate on the bed), top arcs / skirts / tongues / front wall up, hooks at the top end with 45 degree undersides]
-  DP-M-102-D_cap: print height 11.6 mm, footprint 49.4 x 28.7 mm; overhang patches > 45 deg: 15 (11 above 6 mm2) -> SUPPORT NEEDED
-    [check  ] area  401.2 mm2  bridge span 12.6 mm     z 0.2..0.2  x 140.0..172.0  y -6.3..6.3
-    [SUPPORT] area   40.7 mm2  overhang 60 deg         z 0.1..1.5  x 128.4..143.2  y 10.5..12.9
-    [SUPPORT] area   40.7 mm2  overhang 60 deg         z 0.1..1.5  x 128.4..143.2  y -12.9..-10.5
-    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 154.5..161.5  y -12.9..-10.5
-    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 144.0..151.0  y -12.9..-10.5
-    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 165.0..172.0  y -12.9..-10.5
-    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 154.5..161.5  y 10.5..12.9
-    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 165.0..172.0  y 10.5..12.9
-    [check  ] area   19.6 mm2  overhang 60 deg         z 0.1..1.5  x 144.0..151.0  y 10.5..12.9
-    [check  ] area    7.7 mm2  overhang 60 deg         z 0.1..1.5  x 172.8..175.6  y -12.9..-10.5
+  print/DP-M-102-D_cap.stl  size [49.4, 28.7, 12.2]  [label face down: the raised IN + / IN - marks (0.6) touch the bed and the label face floats 0.6 above it on thin supports (top-up would need 267 blocks, 8 g); top arcs / skirts / tongues / front wall up, hooks at the top end with 45 degree undersides]
+  DP-M-102-D_cap: print height 12.2 mm, footprint 49.4 x 28.7 mm; overhang patches > 45 deg: 2 (2 above 6 mm2) -> SUPPORT NEEDED
+    [SUPPORT] area  794.0 mm2  overhang 68 deg         z 0.6..2.1  x 128.4..177.8  y -12.9..12.9
+    [check  ] area  401.2 mm2  bridge span 12.6 mm     z 0.8..0.8  x 140.0..172.0  y -6.3..6.3
 PASS DP-M-102-D_cap             pitch 0.10 mm: 0 unprintable cluster(s), 0 >= 3.0 mm3; 0 cluster(s) thinner than 1.2 mm, 0 >= 3.0 mm3 (small ones = acute edges, see LIMITS)
   print/DP-M-106-D_rear_slot_coupon.stl  size [24.0, 16.0, 2.0]  [flat; real rear wall slot profile 2.0 thick]
   DP-M-106-D_rear_slot_coupon: print height 2.0 mm, footprint 24.0 x 16.0 mm; overhang patches > 45 deg: 0 (0 above 6 mm2) -> NO SUPPORT

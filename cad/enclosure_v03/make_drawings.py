@@ -226,7 +226,9 @@ def sheet_assembly(M, info):
     draw_geom(ax, silhouette(M["jacket"], PLAN).intersection(sbox(0, -20, 215, 20)), s, org_p, lw=0.4, ls="--", fc="#f5deb3")
     lab = sbox(B.LABEL_X0, -B.LABEL_W / 2, B.LABEL_X0 + B.LABEL_L, B.LABEL_W / 2)
     draw_geom(ax, lab, s, org_p, lw=0.4, ls="--")
-    label(ax, B.X_FW, B.HW + 4, "PLAN (from +z, label side): dashed = label recess, SMA plug, LiYY", s, org_p)
+    draw_marks(ax, s, org_p)
+    ax.annotate("raised marks IN + / IN - (%.1f mm), DETAIL M on DP-M-102-D" % B.MARK_H + "", xy=(org_p[0] + 135 * s, org_p[1] + 2.5 * s), xytext=(org_p[0] + 141 * s, org_p[1] + 9.0 * s), fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.5), color="#bf360c")
+    label(ax, B.X_FW, B.HW + 4, "PLAN (from +z, label side): dashed = label recess, SMA plug, LiYY; orange = raised IN + / IN - marks", s, org_p)
     dim_v(ax, -B.HW, B.HW, B.X_FW, "%.1f wide" % (2 * B.HW), s, org_p, off=-6)
     ax.annotate("PCB nose + J1 pads exposed (DP-M-110-D)", xy=(org_p[0] + 126.5 * s, org_p[1]), xytext=(org_p[0] + 134 * s, org_p[1] - 22 * s), fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.5))
     ax.annotate("rear slot: SMA neck + LiYY (DP-M-112-D)", xy=(org_p[0] + (B.X_RO - 1) * s, org_p[1]), xytext=(org_p[0] + (B.X_RO - 40) * s, org_p[1] + 20 * s), fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.5))
@@ -237,7 +239,7 @@ def sheet_assembly(M, info):
     draw_geom(ax, Point(0, 0).buffer(B.NUT_R, 6), s3, org_e, fc="#c5cae9", lw=0.4)
     draw_geom(ax, Point(0, B.CAB_Z).buffer(B.CABLE_D / 2, 32), s3, org_e, fc="#aa5500")
     ax.text(org_e[0] - 55, org_e[1] + 28, "REAR VIEW (from +x), 4:1: plug nut (corners r %.2f) on the neck,\nLiYY z %.2f below it, stem lower left (y %.0f)" % (B.NUT_R, B.CAB_Z, B.STEM_Y), fontsize=6.5)
-    ax.text(BIND + 8, 86, "PARTS LIST (ISO 7573)\n1  DP-M-101-D tray with stem, PETG, 1\n2  DP-M-102-D cap, PETG, 1\n3  DP-M-104-C cable clip (shared AutoProbe-interface part, 11.5 x 7.1 x 8), PETG, 2 per probe from the 20-piece batch (optional)\n4  mini cable tie, band <= 1.8 x 0.5, about 100 mm (anchor on the LiYY), 1 (+ spares)\n-  PCB diff-probe.kicad_pcb; SMA lead Amphenol 095-850-249-018 (RG-174 2.7) screwed on OUTSIDE; LiYY 4x0.14 dia 3.9; Molex 502439-0400 + 4 x 502438-0100 (references)\nNo screws, no inserts, no bush, no metal stem.\nUNDERSIDE: flat inclined DUT plane, %.2f deg (DP-M-113-D, DP-M-115-D)." % B.THETA_DEG,
+    ax.text(BIND + 8, 86, "PARTS LIST (ISO 7573)\n1  DP-M-101-D tray with stem, PETG, 1\n2  DP-M-102-D cap with raised IN + / IN - marks (0.5 mm), PETG, 1\n3  DP-M-104-C cable clip (shared AutoProbe-interface part, 11.5 x 7.1 x 8), PETG, 2 per probe from the 20-piece batch (optional)\n4  mini cable tie, band <= 1.8 x 0.5, about 100 mm (anchor on the LiYY), 1 (+ spares)\n-  PCB diff-probe.kicad_pcb; SMA lead Amphenol 095-850-249-018 (RG-174 2.7) screwed on OUTSIDE; LiYY 4x0.14 dia 3.9; Molex 502439-0400 + 4 x 502438-0100 (references)\nNo screws, no inserts, no bush, no metal stem.\nUNDERSIDE: flat inclined DUT plane, %.2f deg (DP-M-113-D, DP-M-115-D)." % B.THETA_DEG,
             fontsize=6.6, va="top", linespacing=1.45)
     note(ax, BIND + 8, 44, "ASSEMBLY ORDER (all steps swept, checks.txt A1..A5): (1) PCB assembly with the J3 plug, cores and the LiYY (tie on the jacket) lowered into the open tray: neck and cable drop through the rear slot; (2) cap snapped on; (3) the lead's SMA plug screwed onto the jack OUTSIDE (the order of 1 and 3 is free: A1b); 8 mm wrench from above.", width=120, fs=6.6)
     save(sh, "DP-M-000-D_assembly")
@@ -279,6 +281,39 @@ def sheet_tray(M, info):
     save(sh, "DP-M-101-D_tray")
 
 
+def draw_marks(ax, s, org, fs=5.5, names=True):
+    """Raised IN + / IN - marks (polygons from the builder, orange hatch) on a plan view; names = write the text labels beside them."""
+    for key, (poly, boxes) in B.mark_polygons().items():
+        draw_geom(ax, poly, s, org, fc="#ffcc80", hatch="////", lw=0.5, ec="#bf360c")
+
+
+def sheet_cap_marks_detail(ax, c):
+    """DETAIL M (6:1): cap top in front of the sticker recess with the raised IN + / IN - marks, the J1 pads (from front_geometry.json) and their y positions, all marked dimensions."""
+    fg = json.load(open(os.path.join(OUT, "front_geometry.json")))
+    s6 = 5.0
+    org = (252.0 - 128.0 * s6, 152.0)                        # x = 128 maps to paper 252, y = 0 to paper 152 (box 114.5 .. 189.5)
+    box = sbox(128.0, -7.5, 141.5, 7.5)
+    ax.text(250, 196, "DETAIL M (5:1, plan from +z): raised marks IN + / IN - on the cap top, %.1f mm high" % B.MARK_H, fontsize=7, weight="bold")
+    draw_geom(ax, silhouette(c, PLAN).intersection(box), s6, org, fc="#eaf1f8", lw=0.5)
+    draw_geom(ax, sbox(B.LABEL_X0, -B.LABEL_W / 2, 141.5, B.LABEL_W / 2), s6, org, lw=0.4, ls="--")
+    d = fg["J1"]
+    draw_geom(ax, sbox(128.0, d["pad_y_my_frame"][0], d["pad_x"][1], d["pad_y_my_frame"][1]).intersection(sbox(128.0, -9, 129.0, 9)), s6, org, lw=0.3, ls=":", ec="#888888")
+    for key, (poly, boxes) in B.mark_polygons().items():
+        draw_geom(ax, poly, s6, org, fc="#ffcc80", hatch="////", lw=0.6, ec="#bf360c")
+    x0, x1 = B.MARK_X0, boxes["sign"][2]
+    for sg, nm, pad_y in ((1, "IN +  (Pad_P, J1 P$1, net /Pad_P, y %+.2f)" % B.PAD_P_Y, B.PAD_P_Y), (-1, "IN -  (Pad_N, J1 P$2, net /Pad_N, y %+.2f)" % B.PAD_N_Y, B.PAD_N_Y)):
+        ax.text(org[0] + 128.8 * s6, org[1] + sg * 6.3 * s6 - (1.0 if sg < 0 else 0.0), nm, fontsize=5.4)
+        ax.plot([org[0] + 128.0 * s6, org[0] + 130.0 * s6], [org[1] + pad_y * s6] * 2, color="#1565c0", lw=0.6)
+    ax.text(org[0] + 128.05 * s6, org[1] - 0.2 * s6, "pads y +-%.2f" % B.PAD_P_Y, fontsize=5.0, color="#1565c0")
+    dim_h(ax, B.X_FC, x0, B.MARK_Y + B.MARK_TEXT_H / 2 + 0.4, "%.2f" % (x0 - B.X_FC), s6, org, off=2.5, fs=5.5)
+    dim_h(ax, x0, x1, B.MARK_Y + B.MARK_TEXT_H / 2 + 0.4, "text %.1f long" % (x1 - x0), s6, org, off=2.5, fs=5.5)
+    dim_h(ax, x1, B.LABEL_X0, -(B.MARK_Y + B.MARK_TEXT_H / 2) - 0.4, "%.1f" % (B.LABEL_X0 - x1), s6, org, off=-2.5, fs=5.5)
+    dim_v(ax, B.MARK_Y - B.MARK_TEXT_H / 2, B.MARK_Y + B.MARK_TEXT_H / 2, x0 - 0.5, "%.1f" % B.MARK_TEXT_H, s6, org, off=-3, fs=5.5)
+    dim_v(ax, -(B.MARK_Y - B.MARK_TEXT_H / 2), B.MARK_Y - B.MARK_TEXT_H / 2, x1 + 0.8, "gap %.1f" % (2 * (B.MARK_Y - B.MARK_TEXT_H / 2)), s6, org, off=3, fs=5.5)
+    note(ax, 250, 108, "MARKS (user 2026-12-24): raised letters %.1f mm high (outward only, nothing cut from the plate, z %.2f .. %.2f), stroke %.1f, height %.1f, text centre line y %+.1f (IN +, Pad_P side: R1) and y %+.1f (IN -, Pad_N side: R2), x %.2f .. %.2f; clear of the front edge (x %.2f), the sticker recess (x %.1f), the snap slits and the pillars. %s" % (
+        B.MARK_H, B.Z_TOP, B.Z_TOP + B.MARK_H, B.MARK_STROKE, B.MARK_TEXT_H, B.MARK_Y, -B.MARK_Y, x0, x1, B.X_FC, B.LABEL_X0, GENERAL_TOL), width=80, fs=6.2)
+
+
 def sheet_cap(M, info):
     sh = Sheet("DP-M-102-D", "Cap (label half)", "1.5:1 (views), 3:1 (section)", part_mass="%s g" % sl_field(info, "DP-M-102-D_cap", "fil"))
     ax, s = sh.ax, 1.5
@@ -289,6 +324,9 @@ def sheet_cap(M, info):
     label(ax, B.X_FW, 17, "PLAN (from +z, label face) with section at z = 2 (front wall, skirts, pillars, tab)", s, org)
     lab = sbox(B.LABEL_X0, -B.LABEL_W / 2, B.LABEL_X0 + B.LABEL_L, B.LABEL_W / 2)
     draw_geom(ax, lab, s, org, lw=0.4, ls="--")
+    draw_marks(ax, s, org)
+    ax.text(org[0] + 131.0 * s, org[1] + 6.0 * s, "IN +", fontsize=5.5, color="#bf360c")
+    ax.text(org[0] + 131.0 * s, org[1] - 7.5 * s, "IN -", fontsize=5.5, color="#bf360c")
     dim_h(ax, B.LABEL_X0, B.LABEL_X0 + B.LABEL_L, B.LABEL_W / 2, "recess %.1f x %.1f, R%.1f, depth %.1f" % (B.LABEL_L, B.LABEL_W, B.LABEL_R, B.LABEL_DEPTH), s, org, off=4)
     dim_h(ax, B.X_FW, B.X_RO, -B.HW, "%.2f (tab to the rear face)" % (B.X_RO - B.X_FW), s, org, off=-10)
     org2 = (BIND + 8 - B.X_FW * s, 150)
@@ -303,7 +341,8 @@ def sheet_cap(M, info):
     dim_v(ax, B.Z_SEAM_C, B.Z_TOP, B.HW, "%.1f skirt + arc" % (B.Z_TOP - B.Z_SEAM_C), s3, org3, off=6)
     note(ax, 250, 262, "SNAP TONGUES (%d): curved shell strips 1.6 x %.0f (skirt %.1f + quarter arc R%.1f, root at the plate), hook %.1f deep, 45/45 deg flanks, slits %.1f from the arc start down; class once (<= 3 openings): root strain 0.31 %% (worst case 0.61 %%, limit 0.80 %%), assembly about 16 N, release about 16 N for six hooks of width 7 [calc]. Pillars dia %.1f press the PCB top. Plate %.1f, skirt %.1f, plan corner R%.0f. Rear tab x %.2f..%.2f, |y| < %.1f closes the slot above the SMA neck. %s"
          % (len(B.TONGUES), B.TONGUES[0][2], -0.45 - B.HOOK_CREST_Z, B.RC_TOP - 0.8, B.HOOK_D, B.SLIT_W, B.PILLAR_D, B.T_PLATE, B.T_SKIRT, B.R_CORNER, B.X_RI - B.GAP, B.X_RO, B.TAB_HW, GENERAL_TOL), width=80)
-    ax.text(250, 205, "Print: label face down (rounded top edges start on the bed), front wall, skirts and tongues up; slicer support blocks: %s." % sl_field(info, "DP-M-102-D_cap", "sup"), fontsize=6.6)
+    note(ax, 250, 224, "Print: label face down: the raised marks (%.1f mm) touch the bed, the label face floats %.1f mm above it on thin supports (about 1.3 g); front wall, skirts and tongues up; slicer support blocks: %s. Top-up instead needs 267 blocks / 8 g (not chosen)." % (B.MARK_H, B.MARK_H, sl_field(info, "DP-M-102-D_cap", "sup")), width=80, fs=6.4)
+    sheet_cap_marks_detail(ax, c)
     save(sh, "DP-M-102-D_cap")
 
 
@@ -609,7 +648,7 @@ def sheet_cards(M, info):
     sh = Sheet("DP-M-200-D", "Print cards", "n/a", part_mass="see cards")
     ax = sh.ax
     cards = [("DP-M-101-D tray", "DP-M-101-D_tray", "INCLINED UNDERSIDE (DUT plane, %.2f deg) on the bed: nose end at the bed, rear rises; supports under the flat rear bottom and the stem" % B.THETA_DEG, "1", "deburr the hook grooves, rear slot, wings and slit; remove the support under the rear bottom and the stem; the inclined underside must stay flat (tape face); check the stem in the stand clamp (fit coupon first)"),
-             ("DP-M-102-D cap", "DP-M-102-D_cap", "label face down (rounded top edges start on the bed), front wall, skirts, tongues and tab up", "1", "deburr the hooks and the tab; check the first layer of the label recess and the arcs; support blocks (if any) come off outside"),
+             ("DP-M-102-D cap", "DP-M-102-D_cap", "label face down: the raised IN + / IN - marks touch the bed, the label face floats 0.6 mm above it on thin supports (the top-up orientation would need 267 support blocks); front wall, skirts, tongues and tab up", "1", "peel the thin supports off the label face (sand it flat before the sticker), deburr the hooks and the tab; check the marks (stroke 0.8) and the first layer"),
              ("DP-M-104-C cable clip (shared part, optional)", "DP-M-104-C_cable_clip", "lying flat on its plan profile, 8 mm tall; 0 support; 20 per plate (plate 3)", "20 (batch plate 3)", "snap on the RF lead and the LiYY outside the housing, behind the stem root; master card: DP-M-104-C_print_card.pdf"),
              ("Coupons (plate 1): DP-M-106-D slot, 107-C / 108-C snap slabs, 109-C stem pegs", "DP-M-106-D_rear_slot_coupon", "rear slot flat; snap slabs as the real parts; stem pegs lying (7.8..8.1)", "1 each", "slot: real LiYY + a mini tie, jack neck; snap slabs: lid feel; pegs: caliper + the stand clamp; write the measured values into the README")]
     ys = (SH - 30, SH - 30, 149, 149)

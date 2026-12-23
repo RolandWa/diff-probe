@@ -1,0 +1,173 @@
+* diff_probe_variantA_opa847.cir - Variant A: 2 x OPA847, joint design of signal path and AutoProbe offset network
+*
+* PARASITICS  copy of diff_probe_variantA_opa847.cir with the assumed 0.15 pF pad capacitance replaced by the extracted network (block before the analysis lines); the original is untouched.
+* PARASITICS-SOURCES  C network: AMPNOSE_body (Q3D Maxwell matrix, DIS pads tied); series L: AMPNOSE_rl (Q3D AC R/L, coupled branches); output line: HFSS 2-port fit Z0 55.5031 ohm, TD 0.26618 ns. Method, values, uncertainty: diff-probe\doc\PARASITICS_EXTRACTION.md. STATUS: simulation only, extracted (not measured); the response is measured at V(scope).
+* PURPOSE  Complete simulation circuit of the diff-probe variant with OPA847: signal path, AutoProbe offset network and the scope OFFSET current source (pin 3, +-1 mA).
+*          Values from probe_joint_opt.py (joint optimisation of the part set AND the offset network, true differential drive, 0.15 pF pad capacitance on every place).
+* USAGE    LTspice.exe -b <this file> (or open and run). `design` selects the AutoProbe-board row; ONE analysis directive is active, enable another by moving the ';' (end of file):
+*            .ac   true differential response V(outpad) / (V(pad_p) - V(pad_n)), 1 Hz ... 10 GHz  (.meas: g_dc at 1 Hz, g_2m at 2 MHz, f3, gpk)
+*            .tran 100 mV true differential step (pad_p +50 mV, pad_n -50 mV, 100 ps edge): overshoot / settling of V(outpad)
+*            .dc   offset sweep I5 = -1 ... +1 mA (differential input 0): V(outpad), V(pin); input-referred offset = dV(outpad) / dI / gain (1 V/A = 1 mV/mA)
+* PARAMETERS  design: 0 = R2 = 22k; 1 = R2 = 4k7. padc = pad capacitance across every resistor place [F]; ioff = DC offset current [A].
+* STATUS   2026-12-23, simulation only (LTspice 26, OPA847); not measured. Model: TI TINA model OPA847.lib (subckt OPA847_Model + - V+ V- Out Dis, DIS tied to V+).
+* CHANGES  nothing outside this folder; only writes .raw / .log.
+
+.include ..\..\kicad\OPA847.lib
+
+.param design=0 padc=1e-15 ioff=0
+.step param design list 0 1
+* part values per design (ohm; capacitors in farad, 0 = not fitted); R3 here is the PHYSICAL R3 (R3'): the effective gain resistor is R3' + (R10 || R9)
+.param r1v={if(design==0,402,442)}
+.param r2v={if(design==0,402,442)}
+.param r3v={if(design==0,953,604)}
+.param r4v={if(design==0,1020,681)}
+.param r5v={if(design==0,280,392)}
+.param r6v={if(design==0,274,383)}
+.param r7v={if(design==0,52.3,45.3)}
+.param r9v={if(design==0,1270,1820)}
+.param r10v={if(design==0,43.2,57.6)}
+.param c1v={if(design==0,2.7e-12,3.3e-12)}
+.param c2v={if(design==0,2.7e-12,3.3e-12)}
+.param c3v={if(design==0,1e-11,4.3e-12)}
+.param c4v={if(design==0,8.2e-12,4.3e-12)}
+.param c6v={if(design==0,2e-12,1.6e-12)}
+.param c7v={if(design==0,8e-13,2e-12)}
+.param rpv={if(design==0,22000,4700)}
+
+V3 vp 0 5
+V4 vn 0 -5
+* true differential source: V1 = V(pad_p) - V(pad_n) (AC 1, 100 mV step), V2 = V(pad_n) (AC -0.5, -50 mV step) around 0.1 V DC common mode (as in the optimiser and the KiCad simulation)
+V1 pad_p_j pad_n_j 0 PULSE(0 0.1 1n 100p 100p 50n 100n) AC 1
+V2 pad_n_j 0 PULSE(0.1 0.05 1n 100p 100p 50n 100n) AC -0.5
+* scope OFFSET current source into J3 pin 4 (net pin = /offset); AutoProbe board R2 (RP) and C1 (CPA); diff-probe C16, R9, R10 (C13 not fitted)
+I5 0 pin {ioff}
+RP pin 0 {rpv}
+CPA pin 0 1e-07
+C16 pin 0 1e-07
+R9 pin oprec {r9v}
+R10 oprec 0 {r10v}
+
+* input series resistors R1 / R2 with capacitors C1 / C2 piggy-backed on the same pads (pad capacitance padc is added to every place, also the empty ones)
+R1 pad_p in_p {r1v}
+R2 pad_n in_n {r2v}
+C1 pad_p in_p {c1v+padc}
+C2 pad_n in_n {c2v+padc}
+
+* stage 1 (U1): R3' from the offset node /offset_prec (net oprec) to the inverting input, R4 feedback
+XU1 in_n_ic u1m_ic vp vn u1out_ic vp OPA847_Model
+R3 oprec u1m_r3 {r3v}
+C3 oprec u1m_r3 {c3v+padc}
+R4 u1m u1out {r4v}
+C4 u1m u1out {c4v+padc}
+
+* stage 2 (U2): difference stage, R5 from the U1 output to the inverting input, R6 feedback
+XU2 in_p_ic u2m_ic vp vn out_ic vp OPA847_Model
+R5 u1out_r5 u2m {r5v}
+C5 u1out_r5 u2m {padc}
+R6 u2m_r6 out {r6v}
+C6 u2m_r6 out {c6v+padc}
+
+* output series resistor R7 and the matched 50 ohm scope input; decoupling (22 uF / 1 uF input filters omitted: ideal +-5 V supplies)
+R7 out_r7 outpad {r7v}
+C7 out_r7 outpad {c7v+padc}
+R8 scope 0 50
+C10 vp 0 100n
+C20 vn 0 100n
+
+* ---- extracted board parasitics (Q3D C network + series L) ----
+* replaces the assumed 0.15 pF pad capacitance on every place (padc left at 1 fF). C source: C_maxwell_fF.csv (DIS pads: tied)
+* Cx = capacitance between two nodes (pad pairs, traces), Cg = node to AC ground (GND, V+, V-); values in fF from the Maxwell matrix of the Q3D model
+Cx_in_n_in_p in_n in_p 3.61f
+Cx_in_n_pad_n in_n pad_n 44.45f
+Cx_in_n_pad_p in_n pad_p 3.091f
+Cx_in_n_u1m in_n u1m 9.762f
+Cx_in_n_u1out in_n u1out 5.029f
+Cx_in_n_u2m in_n u2m 13.61f
+Cx_in_p_out in_p out 1.661f
+Cx_in_p_pad_n in_p pad_n 3.134f
+Cx_in_p_pad_p in_p pad_p 44.92f
+Cx_in_p_u2m in_p u2m 14.29f
+Cx_oprec_u1m oprec u1m 15.73f
+Cx_out_u1out out u1out 2.715f
+Cx_out_u2m out u2m 20.73f
+Cx_pad_p_j_pad_n_j pad_p_j pad_n_j 29.28f
+Cx_pad_n_u1m pad_n u1m 1.049f
+Cx_pad_n_u2m pad_n u2m 1.253f
+Cx_pad_p_u2m pad_p u2m 1.37f
+Cx_u1m_u1out u1m u1out 23.92f
+Cx_u1m_u2m u1m u2m 0.7625f
+Cx_u1out_u2m u1out u2m 73.83f
+Cg_in_n in_n 0 112.3f
+Cg_in_n_ic in_n_ic 0 112.3f
+Cg_in_p in_p 0 127.4f
+Cg_in_p_ic in_p_ic 0 127.4f
+Cg_oprec oprec 0 653f
+Cg_out out 0 381.8f
+Cg_out_ic out_ic 0 381.8f
+Cg_pad_n pad_n 0 134.9f
+Cg_pad_n_j pad_n_j 0 134.9f
+Cg_pad_p pad_p 0 134.5f
+Cg_pad_p_j pad_p_j 0 134.5f
+Cg_u1m u1m 0 267.5f
+Cg_u1m_ic u1m_ic 0 267.5f
+Cg_u1out u1out 0 181.7f
+Cg_u1out_ic u1out_ic 0 181.7f
+Cg_u2m u2m 0 171.1f
+Cg_u2m_ic u2m_ic 0 171.1f
+* series inductance: Q3D AC R/L matrix at 500 MHz (RL_matrix.csv), x 1; branch = copper from the passive pad to the IC pad of the net, mutual couplings |k| >= 0.05 as K statements (min eigenvalue of the written L matrix 0.131 nH > 0)
+* nodes: *_ic = IC pad, *_j = J1 pad, u1m_r3 / u1out_r5 / u2m_r6 / out_r7 = second passive pad of the net
+Lq_IN_N_R2_2 in_n in_n_ic 2.004n
+Lq_IN_P_R1_2 in_p in_p_ic 2.36n
+Lq_OUT_R6_2 out out_ic 2.261n
+Lq_OUT_R7_1 out_r7 out_ic 2.492n
+Lq_PAD_N_R2_1 pad_n pad_n_j 0.8412n
+Lq_PAD_P_R1_1 pad_p pad_p_j 0.8397n
+Lq_U1M_R3_2 u1m_r3 u1m_ic 2.66n
+Lq_U1M_R4_1 u1m u1m_ic 2.132n
+Lq_U1OUT_R4_2 u1out u1out_ic 0.5644n
+Lq_U1OUT_R5_1 u1out_r5 u1out_ic 0.9517n
+Lq_U2M_R5_2 u2m u2m_ic 0.8036n
+Lq_U2M_R6_1 u2m_r6 u2m_ic 1.84n
+K_IN_N_R2_2_OUT_R6_2 Lq_IN_N_R2_2 Lq_OUT_R6_2 -0.05258
+K_IN_N_R2_2_OUT_R7_1 Lq_IN_N_R2_2 Lq_OUT_R7_1 -0.06079
+K_IN_N_R2_2_PAD_N_R2_1 Lq_IN_N_R2_2 Lq_PAD_N_R2_1 -0.07992
+K_IN_N_R2_2_PAD_P_R1_1 Lq_IN_N_R2_2 Lq_PAD_P_R1_1 -0.05609
+K_IN_N_R2_2_U1M_R3_2 Lq_IN_N_R2_2 Lq_U1M_R3_2 -0.06602
+K_IN_N_R2_2_U1M_R4_1 Lq_IN_N_R2_2 Lq_U1M_R4_1 -0.0641
+K_IN_N_R2_2_U1OUT_R5_1 Lq_IN_N_R2_2 Lq_U1OUT_R5_1 0.05759
+K_IN_N_R2_2_U2M_R6_1 Lq_IN_N_R2_2 Lq_U2M_R6_1 -0.07979
+K_IN_P_R1_2_PAD_N_R2_1 Lq_IN_P_R1_2 Lq_PAD_N_R2_1 -0.05107
+K_IN_P_R1_2_PAD_P_R1_1 Lq_IN_P_R1_2 Lq_PAD_P_R1_1 -0.07319
+K_IN_P_R1_2_U2M_R5_2 Lq_IN_P_R1_2 Lq_U2M_R5_2 0.0544
+K_OUT_R6_2_OUT_R7_1 Lq_OUT_R6_2 Lq_OUT_R7_1 0.9422
+K_OUT_R6_2_U1OUT_R5_1 Lq_OUT_R6_2 Lq_U1OUT_R5_1 -0.09469
+K_OUT_R6_2_U2M_R5_2 Lq_OUT_R6_2 Lq_U2M_R5_2 0.09868
+K_OUT_R6_2_U2M_R6_1 Lq_OUT_R6_2 Lq_U2M_R6_1 0.1209
+K_OUT_R7_1_U1OUT_R4_2 Lq_OUT_R7_1 Lq_U1OUT_R4_2 0.05813
+K_OUT_R7_1_U1OUT_R5_1 Lq_OUT_R7_1 Lq_U1OUT_R5_1 -0.1058
+K_OUT_R7_1_U2M_R5_2 Lq_OUT_R7_1 Lq_U2M_R5_2 0.09429
+K_OUT_R7_1_U2M_R6_1 Lq_OUT_R7_1 Lq_U2M_R6_1 0.1327
+K_PAD_N_R2_1_PAD_P_R1_1 Lq_PAD_N_R2_1 Lq_PAD_P_R1_1 0.1367
+K_U1M_R3_2_U1M_R4_1 Lq_U1M_R3_2 Lq_U1M_R4_1 0.9341
+K_U1M_R3_2_U1OUT_R4_2 Lq_U1M_R3_2 Lq_U1OUT_R4_2 0.1849
+K_U1M_R4_1_U1OUT_R4_2 Lq_U1M_R4_1 Lq_U1OUT_R4_2 0.1728
+K_U1OUT_R4_2_U1OUT_R5_1 Lq_U1OUT_R4_2 Lq_U1OUT_R5_1 -0.07133
+K_U1OUT_R4_2_U2M_R6_1 Lq_U1OUT_R4_2 Lq_U2M_R6_1 0.05254
+K_U1OUT_R5_1_U2M_R5_2 Lq_U1OUT_R5_1 Lq_U2M_R5_2 -0.07862
+K_U1OUT_R5_1_U2M_R6_1 Lq_U1OUT_R5_1 Lq_U2M_R6_1 -0.1282
+K_U2M_R5_2_U2M_R6_1 Lq_U2M_R5_2 Lq_U2M_R6_1 0.4293
+* output launch (HFSS 2-port R7 pad -> 45 mm trace -> J4 pad, fitted by fit_output_hfss.py): ideal line Z0 = 55.5031 ohm, TD = 0.26618 ns, shunt capacitance 2.2626e-15 pF at the R7 end and 7.09252e-16 pF at the J4 end; line loss (about 0.18 dB/GHz) neglected
+Cg_outpad_t outpad 0 2.263e-12f
+Tout outpad 0 scope 0 Z0=55.5031 TD=0.26618n   ; R7 pad -> output trace -> J4 pad (the 50 ohm scope input R8 is at its end)
+Cg_scope_t scope 0 7.093e-13f
+
+* ---- analysis (enable exactly one) ----
+.ac dec 100 1 10G
+;.tran 0 12n 0 25p
+;.dc I5 -1m 1m 0.5m
+
+.meas AC g_dc FIND mag(v(scope)) AT 1
+.meas AC g_2m FIND mag(v(scope)) AT 2Meg
+.meas AC f3 WHEN mag(v(scope))=g_2m*0.70795 CROSS=1 TD=2Meg
+.meas AC gpk MAX mag(v(scope))
+.end

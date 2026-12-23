@@ -10,6 +10,7 @@ PURPOSE
         +x PCB stop blocks, front wing blocks + PCB slit, open front below the board, printed STEM (dia 8, lying, 16 mm).
       * CAP: plate with the sticker recess, curved shell tongues (6) with hooks, front wall behind the resistors, rear tab that closes the slot above the SMA neck, 4 PCB hold-down pillars.
       * REV D (2026-12-23 12:40): the underside is an inclined flat plane (DUT plane) anchored at the nose-tip bottom edge; its slope is computed from every B-side part (wedge_slope(): 0.334 = 18.45 deg, bound by C5 / C21 / the LED);\n        behind x 152.85 the flat rear bottom (z -11.0) stays above the plane; sloped floor 1.6 perpendicular; front block under the board removed; stem dia 8 x 10 mm (user answer); tongues 3 per side, width 7, from x 144.\n      * LiYY strain relief: NO bush. The 4-wire cable lies in the rear slot saddle (4.4 wide below the step), a cable tie around the jacket inside the wall is the anchor (tie ring is wider than the slot).
+      * REV D + MARKS (2026-12-24 00:15): raised IN + / IN - letters (MARK_* constants, mark_geometry(), mark_polygons()) on the cap top in front of the sticker recess, over the Pad_P (y +1.27) / Pad_N (y -1.27) sides of J1; outward emboss only.
       * Cable clip DP-M-104-C (SHARED standard part, master in ...\\Autoprobe\\autoprobe\\cad\\cable_clip\\, compact rounded two-curl revision C of DP-M-104-A/B; snap class once): bundles RF lead + LiYY outside; imported, not redesigned here.
       * Coupons (plate 1): rear slot coupon, snap slabs, stem fit coupon; check models (PCB, keep-outs, J3 header and plug, SMA jack, the lead's SMA plug + sleeve, LED, cables, 8 mm wrench).
     Then: seated overlaps, assembly-sequence sweeps (assembly_sweep.py), LED line-of-sight rays, overhang screening, thin-feature gate (thin_feature_check.py) -> out\\checks.txt / checks.json.
@@ -175,6 +176,20 @@ HOOK_CREST_Z = -5.95      # centre of the hook crest (load point of the tongue c
 GROOVE_CLEAR = 0.15       # groove = hook polygon offset by this (mitre)
 LABEL_W, LABEL_L, LABEL_DEPTH, LABEL_R, LABEL_X0 = 12.6, 32.0, 0.2, 1.5, 140.0   # AutoProbe v0.5: Brother DK-22214 12 mm tape cut to 32 mm, recess 12.6 x 32.0 x 0.2, R1.5
 PILLAR_D = 2.4            # cap hold-down pillar dia
+
+# ---- raised input markings on the cap top (user 2026-12-24 00:15): "IN +" over the Pad_P side, "IN -" over the Pad_N side of J1 ----
+# J1 pad P$1 = net /Pad_P at KiCad Y 96.73 -> y +1.27; pad P$2 = net /Pad_N at KiCad Y 99.27 -> y -1.27 (PCB file, nets 10 / 2) [V]
+PAD_P_Y, PAD_N_Y = Y0 - 96.73, Y0 - 99.27    # mm: y of the two J1 pads in the housing frame (+1.27 / -1.27)
+MARK_H = 0.6              # mm: height of the raised letters above the cap top face z = Z_TOP (user range 0.4 .. 0.6; 0.6 = exactly 3 layers of 0.2 mm, best legibility; 0.4 would save only 0.4 g of support, slicer test 2026-12-24)
+MARK_STROKE = 0.8         # mm: stroke width of the letters (= 2 perimeters of the 0.4 mm nozzle; rule >= 0.8)
+MARK_TEXT_H = 3.0         # mm: letter height (y extent of the I and N; the + / - signs are MARK_SIGN_L long)
+MARK_SIGN_L = 2.2         # mm: length of the + and - strokes (centre line, flat caps), fits between N and the sticker recess
+MARK_X0 = 131.7           # mm: x of the first letter's left edge: 1.33 behind the cap front face X_FC 130.37; the text ends 1.2 in front of the sticker recess (x 140)
+MARK_GAP = 0.6            # mm: gap between the letters I and N
+MARK_SPACE = 0.7          # mm: gap between N and the sign
+MARK_N_W = 2.0            # mm: centre-line distance of the two vertical strokes of the N (inner gap 1.2)
+MARK_Y = 2.5              # mm: |y| of the text centre line: the mark of each pad is on its own side, nearest letter edge at |y| 1.0 (the pad itself is at +-1.27); the two marks are 2.0 mm apart
+MARK_Z0 = Z_TOP - 0.05    # mm: the letters start 0.05 below the top face so that they fuse with the plate (outward emboss only: nothing is cut)
 
 
 # ======================================================================================================================
@@ -497,6 +512,34 @@ def build_tray(stem=True):
     return t
 
 
+def mark_geometry(sign, yc):
+    """Stroke font for the text "IN <sign>" (sign '+' or '-') as a shapely polygon in the plan (x, y), reading along +x with +y up when the cap is seen from the top.
+    Method: each letter = union of centre-line segments buffered by MARK_STROKE / 2 with flat caps (stroke width MARK_STROKE exactly); N = two verticals + one diagonal; I = one vertical.
+    Returns (polygon, boxes) with boxes = {'I': bbox, 'N': bbox, 'sign': bbox} (x0, y0, x1, y1) for the drawing / the checks."""
+    h = MARK_TEXT_H / 2.0
+    s = MARK_STROKE / 2.0
+    flat = dict(cap_style=2, join_style=2)
+    from shapely.geometry import LineString
+    xi = MARK_X0 + s                                     # I centre line
+    xn0 = xi + s + MARK_GAP + s                          # N left vertical centre line
+    xn1 = xn0 + MARK_N_W                                 # N right vertical centre line
+    xs = xn1 + s + MARK_SPACE + MARK_SIGN_L / 2.0        # sign centre
+    seg = lambda a, b: LineString([a, b]).buffer(s, **flat)
+    letter_i = seg((xi, yc - h), (xi, yc + h))
+    letter_n = unary_union([seg((xn0, yc - h), (xn0, yc + h)), seg((xn1, yc - h), (xn1, yc + h)), seg((xn0, yc + h), (xn1, yc - h))]).intersection(sbox(xn0 - s, yc - h, xn1 + s, yc + h))   # clip: the diagonal's flat caps must not overshoot the letter height
+    parts = [seg((xs - MARK_SIGN_L / 2.0, yc), (xs + MARK_SIGN_L / 2.0, yc))]
+    if sign == "+":
+        parts.append(seg((xs, yc - MARK_SIGN_L / 2.0), (xs, yc + MARK_SIGN_L / 2.0)))
+    sg = unary_union(parts)
+    poly = unary_union([letter_i, letter_n, sg])
+    return poly, {"I": letter_i.bounds, "N": letter_n.bounds, "sign": sg.bounds}
+
+
+def mark_polygons():
+    """The two marks: 'IN +' over the Pad_P side (y +MARK_Y) and 'IN -' over the Pad_N side (y -MARK_Y). Returns {'IN+': (poly, boxes), 'IN-': (poly, boxes)}."""
+    return {"IN+": mark_geometry("+", +MARK_Y), "IN-": mark_geometry("-", -MARK_Y)}
+
+
 def build_cap(pillar_spots, flexed=False):
     plan = outline_tray()
     Ec = env_solid(plan) ^ bx(X_FW - 2.0, X_RI - GAP, -HW - 2.0, HW + 2.0, Z_SEAM_C, Z_TOP + 1.0)
@@ -518,6 +561,8 @@ def build_cap(pillar_spots, flexed=False):
     c -= wedge_cutter()                                                                                  # skirts end on the DUT plane at the front
     lab = Polygon(sbox(LABEL_X0 + LABEL_R, -LABEL_W / 2 + LABEL_R, LABEL_X0 + LABEL_L - LABEL_R, LABEL_W / 2 - LABEL_R).buffer(LABEL_R, quad_segs=12))
     c -= mc.extrude(lab, Z_TOP - LABEL_DEPTH, Z_TOP + 0.5)
+    for key, (poly, _) in mark_polygons().items():                                                       # raised IN + / IN - letters on the top face (outward only)
+        c += mc.extrude(poly, MARK_Z0, Z_TOP + MARK_H)
     return c
 
 
